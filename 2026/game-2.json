@@ -1,0 +1,237 @@
+[
+  {
+    "question": {
+      "en": "Name an invention or innovation developed by Indigenous Peoples",
+      "fr": "Nommez une invention ou une innovation mise au point par des peuples autochtones"
+    },
+    "answers": [
+      {
+        "en": "Kayak",
+        "fr": "Kayak",
+        "points": 30
+      },
+      {
+        "en": "Snowshoes",
+        "fr": "Raquettes",
+        "points": 20
+      },
+      {
+        "en": "Lacrosse",
+        "fr": "Crosse (lacrosse)",
+        "points": 15
+      },
+      {
+        "en": "Birchbark canoe",
+        "fr": "Canot d'écorce de bouleau",
+        "points": 12
+      },
+      {
+        "en": "Snow goggles",
+        "fr": "Lunettes de neige",
+        "points": 8
+      },
+      {
+        "en": "Toboggan",
+        "fr": "Traineau (toboggan)",
+        "points": 6
+      },
+      {
+        "en": "Three Sisters farming method",
+        "fr": "Méthode agricole des Trois Sœurs",
+        "points": 5
+      },
+      {
+        "en": "Willow bark pain relief",
+        "fr": "Utilisation de l'écorce de saule pour soulager la douleur",
+        "points": 4
+      }
+    ]
+  },
+  {
+    "question": {
+      "en": "Name a popular facial-hair style",
+      "fr": "Nommez un style populaire de pilosité faciale"
+    },
+    "answers": [
+      {
+        "en": "Clean-shaven",
+        "fr": "Rasé de près",
+        "points": 46
+      },
+      {
+        "en": "Stubble",
+        "fr": "Barbe de quelques jours",
+        "points": 24
+      },
+      {
+        "en": "Short beard",
+        "fr": "Barbe courte",
+        "points": 20
+      },
+      {
+        "en": "Moustache",
+        "fr": "Moustache",
+        "points": 11
+      },
+      {
+        "en": "Goatee",
+        "fr": "Bouc",
+        "points": 7
+      },
+      {
+        "en": "Long beard",
+        "fr": "Barbe longue",
+        "points": 5
+      },
+      {
+        "en": "Chinstrap beard",
+        "fr": "Barbe en collier",
+        "points": 2
+      }
+    ]
+  },
+  {
+    "question": {
+      "en": "Name one of the top-ranked Canadian TV shows of all time",
+      "fr": "Nommez l'une des meilleures séries télévisées canadiennes de tous les temps"
+    },
+    "answers": [
+      {
+        "en": "Schitt's Creek",
+        "fr": "Schitt's Creek",
+        "points": 30
+      },
+      {
+        "en": "This Hour Has 22 Minutes",
+        "fr": "This Hour Has 22 Minutes",
+        "points": 25
+      },
+      {
+        "en": "Rick Mercer Report",
+        "fr": "Rick Mercer Report",
+        "points": 20
+      },
+      {
+        "en": "Mr. Dressup",
+        "fr": "Mr. Dressup",
+        "points": 15
+      },
+      {
+        "en": "Orphan Black",
+        "fr": "Orphan Black",
+        "points": 12
+      },
+      {
+        "en": "Just for Laughs",
+        "fr": "Juste pour rire",
+        "points": 10
+      },
+      {
+        "en": "The Kids in the Hall",
+        "fr": "The Kids in the Hall",
+        "points": 8
+      },
+      {
+        "en": "Dragons' Den",
+        "fr": "Dans l'œil du dragon",
+        "points": 5
+      }
+    ]
+  },
+  {
+    "question": {
+      "en": "Name a fruit that is grown commercially in Canada",
+      "fr": "Nommez un fruit cultivé commercialement au Canada"
+    },
+    "answers": [
+      {
+        "en": "Apples",
+        "fr": "Pommes",
+        "points": 42
+      },
+      {
+        "en": "Cranberries",
+        "fr": "Canneberges",
+        "points": 23
+      },
+      {
+        "en": "Blueberries",
+        "fr": "Bleuets",
+        "points": 18
+      },
+      {
+        "en": "Grapes",
+        "fr": "Raisins",
+        "points": 8
+      },
+      {
+        "en": "Strawberries",
+        "fr": "Fraises",
+        "points": 4
+      },
+      {
+        "en": "Peaches",
+        "fr": "Pêches",
+        "points": 2
+      },
+      {
+        "en": "Pears",
+        "fr": "Poires",
+        "points": 1
+      },
+      {
+        "en": "Sweet cherries",
+        "fr": "Cerises douces",
+        "points": 1
+      }
+    ]
+  },
+  {
+    "question": {
+      "en": "Name a famous sports rivalry involving Canadian teams",
+      "fr": "Nommez une rivalité sportive célèbre entre des équipes canadiennes"
+    },
+    "answers": [
+      {
+        "en": "Montreal Canadiens vs. Toronto Maple Leafs",
+        "fr": "Canadiens de Montréal contre Maple Leafs de Toronto",
+        "points": 30
+      },
+      {
+        "en": "Edmonton Oilers vs. Calgary Flames",
+        "fr": "Oilers d'Edmonton contre Flames de Calgary",
+        "points": 25
+      },
+      {
+        "en": "Montreal Canadiens vs. Boston Bruins",
+        "fr": "Canadiens de Montréal contre Bruins de Boston",
+        "points": 15
+      },
+      {
+        "en": "Toronto Maple Leafs vs. Ottawa Senators",
+        "fr": "Maple Leafs de Toronto contre Sénateurs d'Ottawa",
+        "points": 10
+      },
+      {
+        "en": "Toronto FC vs. CF Montreal",
+        "fr": "Toronto FC contre CF Montréal",
+        "points": 8
+      },
+      {
+        "en": "Saskatchewan Roughriders vs. Winnipeg Blue Bombers",
+        "fr": "Roughriders de la Saskatchewan contre Blue Bombers de Winnipeg",
+        "points": 5
+      },
+      {
+        "en": "Toronto Blue Jays vs. New York Yankees",
+        "fr": "Blue Jays de Toronto contre Yankees de New York",
+        "points": 4
+      },
+      {
+        "en": "Vancouver Canucks vs. Boston Bruins",
+        "fr": "Canucks de Vancouver contre Bruins de Boston",
+        "points": 3
+      }
+    ]
+  }
+]

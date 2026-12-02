@@ -1,0 +1,207 @@
+[
+  {
+    "question": {
+      "en": "Name a popular place Canadians travel to for a vacation within Canada",
+      "fr": "Nommez un endroit populaire où les Canadiens voyagent pour des vacances au Canada"
+    },
+    "answers": [
+      {
+        "en": "Greater Toronto Area",
+        "fr": "Région du Grand Toronto",
+        "points": 30
+      },
+      {
+        "en": "Vancouver and Coast Mountains",
+        "fr": "Vancouver et les montagnes côtières",
+        "points": 22
+      },
+      {
+        "en": "Niagara Falls and Wine Country",
+        "fr": "Chutes Niagara et région viticole",
+        "points": 15
+      },
+      {
+        "en": "Calgary and area",
+        "fr": "Calgary et les environs",
+        "points": 12
+      },
+      {
+        "en": "Montreal",
+        "fr": "Montréal",
+        "points": 9
+      },
+      {
+        "en": "Vancouver Island",
+        "fr": "Île de Vancouver",
+        "points": 6
+      },
+      {
+        "en": "Ottawa and the surrounding area",
+        "fr": "Ottawa et les environs",
+        "points": 4
+      },
+      {
+        "en": "Canadian Rockies / Banff",
+        "fr": "Rocheuses canadiennes / Banff",
+        "points": 2
+      }
+    ]
+  },
+  {
+    "question": {
+      "en": "What is one of the most popular musical instruments Canadians learn to play?",
+      "fr": "Quel est l'un des instruments de musique les plus populaires que les Canadiens apprennent à jouer?"
+    },
+    "answers": [
+      {
+        "en": "Piano",
+        "fr": "Piano",
+        "points": 35
+      },
+      {
+        "en": "Flute",
+        "fr": "Flûte",
+        "points": 22
+      },
+      {
+        "en": "Guitar",
+        "fr": "Guitare",
+        "points": 18
+      },
+      {
+        "en": "Violin",
+        "fr": "Violon",
+        "points": 9
+      },
+      {
+        "en": "Drums",
+        "fr": "Batterie",
+        "points": 6
+      },
+      {
+        "en": "Saxophone",
+        "fr": "Saxophone",
+        "points": 4
+      },
+      {
+        "en": "Trumpet",
+        "fr": "Trompette",
+        "points": 3
+      },
+      {
+        "en": "Clarinet",
+        "fr": "Clarinette",
+        "points": 3
+      }
+    ]
+  },
+  {
+    "question": {
+      "en": "Name a Jell-O flavour you might find in a Canadian grocery store",
+      "fr": "Nommez une saveur de Jell-O que l'on peut trouver dans une épicerie canadienne"
+    },
+    "answers": [
+      {
+        "en": "Strawberry",
+        "fr": "Fraise",
+        "points": 30
+      },
+      {
+        "en": "Orange",
+        "fr": "Orange",
+        "points": 22
+      },
+      {
+        "en": "Raspberry",
+        "fr": "Framboise",
+        "points": 18
+      },
+      {
+        "en": "Lime",
+        "fr": "Lime",
+        "points": 12
+      },
+      {
+        "en": "Strawberry Banana",
+        "fr": "Fraise et banane",
+        "points": 8
+      },
+      {
+        "en": "Cherry",
+        "fr": "Cerise",
+        "points": 6
+      },
+      {
+        "en": "Black Cherry",
+        "fr": "Cerise noire",
+        "points": 4
+      }
+    ]
+  },
+  {
+    "question": {
+      "en": "What is a popular arts or creative pastime among Canadians?",
+      "fr": "Quelle est une activité artistique ou créative populaire auprès des Canadiens?"
+    },
+    "answers": [
+      {
+        "en": "Crafts (knitting, quilting, jewellery-making)",
+        "fr": "Artisanat (tricot, courtepointe, confection de bijoux)",
+        "points": 30
+      },
+      {
+        "en": "Photography or making videos",
+        "fr": "Photographie ou création de vidéos",
+        "points": 22
+      },
+      {
+        "en": "Drawing or painting",
+        "fr": "Dessin ou peinture",
+        "points": 18
+      },
+      {
+        "en": "Playing or making music",
+        "fr": "Jouer de la musique ou en créer",
+        "points": 12
+      },
+      {
+        "en": "Creative writing",
+        "fr": "Écriture créative",
+        "points": 8
+      },
+      {
+        "en": "Dancing",
+        "fr": "Danse",
+        "points": 5
+      },
+      {
+        "en": "Pottery or sculpting",
+        "fr": "Poterie ou sculpture",
+        "points": 3
+      },
+      {
+        "en": "Theatre or acting",
+        "fr": "Théâtre ou jeu d'acteur",
+        "points": 2
+      }
+    ]
+  },
+  {
+    "question": {
+      "en": "According to Natural Resources Canada, what temperature should you set your thermostat to in winter?",
+      "fr": "Selon Ressources naturelles Canada, à quelle température devriez-vous régler votre thermostat en hiver?"
+    },
+    "answers": [
+      {
+        "en": "20°C when awake and at home",
+        "fr": "20 °C lorsqu'on est éveillé et à la maison",
+        "points": 60
+      },
+      {
+        "en": "17°C when sleeping or away",
+        "fr": "17 °C lorsqu'on dort ou qu'on est absent",
+        "points": 40
+      }
+    ]
+  }
+]
