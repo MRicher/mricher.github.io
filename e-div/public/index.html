@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RCMP news: EN/FR comparison</title>
+<style>
+    :root {
+        color-scheme: light dark;
+        --bg: #f5f6f8;
+        --surface: #ffffff;
+        --input-bg: #ffffff;
+        --hover: #f1f3f6;
+        --border: #e3e6ec;
+        --border-strong: #c9cfda;
+        --text: #151a24;
+        --muted: #6b7280;
+        --accent: #2563eb;
+        --accent-hover: #1d4fd0;
+        --ok: #16a34a;
+        --ok-bg: #ecfaf1;
+        --bad: #dc2626;
+        --bad-bg: #fdf1f1;
+        --warn: #b45309;
+        --warn-bg: #fff6e5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --bg: #0d1117;
+            --surface: #151b26;
+            --input-bg: #0f141d;
+            --hover: #1b2331;
+            --border: #263042;
+            --border-strong: #3a475e;
+            --text: #e6e9ef;
+            --muted: #8b97ab;
+            --accent: #4c8dff;
+            --accent-hover: #6aa0ff;
+            --ok: #4ade80;
+            --ok-bg: #11261b;
+            --bad: #f87171;
+            --bad-bg: #2a1719;
+            --warn: #fbbf24;
+            --warn-bg: #2a2212;
+        }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    main { max-width: 1000px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+    h1 { font-size: 1.25rem; font-weight: 600; }
+    .subtitle { color: var(--muted); font-size: .9rem; margin: .15rem 0 1.25rem; }
+
+    .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: .75rem;
+    }
+
+    /* ---- controls ---- */
+    .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; padding: 1rem; }
+    .field { display: flex; flex-direction: column; gap: .25rem; }
+    .field.grow { flex: 1; min-width: 260px; }
+    .field label { font-size: .8rem; color: var(--muted); }
+
+    input[type=text], input[type=number] {
+        font: inherit; color: var(--text); background: var(--input-bg);
+        border: 1px solid var(--border); border-radius: .5rem;
+        height: 2.4rem; padding: 0 .75rem; width: 100%;
+    }
+    input[type=number] { width: 6rem; }
+    input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    button {
+        font: inherit; color: var(--text); background: var(--surface);
+        border: 1px solid var(--border); border-radius: .5rem;
+        height: 2.4rem; padding: 0 1.1rem; cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--hover); border-color: var(--border-strong); }
+    button:disabled { opacity: .5; cursor: default; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .options { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; padding-top: .25rem; }
+
+    .toggle {
+        display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; user-select: none;
+        border: 1px solid var(--border); border-radius: .6rem; padding: .65rem .8rem;
+        background: var(--surface); transition: border-color .15s, background .15s;
+    }
+    .toggle:hover { border-color: var(--border-strong); }
+    .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+
+    .switch {
+        flex: none; width: 38px; height: 22px; border-radius: 22px; margin-top: 1px;
+        background: var(--border-strong); position: relative; transition: background .2s;
+    }
+    .switch::before {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+        background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .2s;
+    }
+    .toggle input:checked + .switch { background: var(--accent); }
+    .toggle input:checked + .switch::before { transform: translateX(16px); }
+    .toggle input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .toggle:has(input:disabled) { opacity: .6; cursor: default; }
+
+    .toggle-text { display: flex; flex-direction: column; min-width: 0; }
+    .toggle-title { font-weight: 600; }
+    .toggle-desc { font-size: .78rem; color: var(--muted); line-height: 1.35; margin-top: .1rem; }
+
+    .dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .45rem; background: var(--muted); }
+    .dot.critical { background: var(--bad); }
+    .dot.moderate { background: var(--warn); }
+    .dot.minor { background: var(--muted); }
+
+    /* ---- summary ---- */
+    .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin: 1rem 0; }
+    .stat { padding: .7rem .9rem; }
+    .stat .n { font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+    .stat .l { font-size: .78rem; color: var(--muted); }
+    .stat.ok .n { color: var(--ok); }
+    .stat.bad .n { color: var(--bad); }
+    .stat.warn .n { color: var(--warn); }
+    .stat.minor .n { color: var(--muted); }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .6rem; min-height: 1.5rem; }
+    .status { color: var(--muted); font-size: .9rem; }
+    .toolbar label { font-size: .9rem; color: var(--muted); cursor: pointer; user-select: none; }
+
+    .fatal {
+        background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad);
+        border-radius: .6rem; padding: .7rem 1rem; margin-bottom: .75rem;
+    }
+
+    /* ---- releases ---- */
+    .release { margin-bottom: .6rem; overflow: hidden; }
+    .release-head { padding: .8rem 1rem; display: flex; gap: .75rem; align-items: flex-start; }
+    .release-main { flex: 1; min-width: 0; }
+    .release-date { color: var(--muted); font-size: .8rem; }
+    .release-title { font-weight: 600; overflow-wrap: anywhere; }
+    .release-links { font-size: .82rem; margin-top: .15rem; }
+    .release-links a { color: var(--accent); text-decoration: none; margin-right: .9rem; }
+    .release-links a:hover { text-decoration: underline; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: flex-end; }
+    .badge { font-size: .78rem; padding: .1rem .6rem; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+    .badge.ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+    .badge.bad { color: var(--bad); background: var(--bad-bg); border-color: transparent; }
+    .badge.warn { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+    .badge.pending { color: var(--muted); }
+
+    .spinner {
+        width: .8rem; height: .8rem; border-radius: 50%;
+        border: 2px solid var(--border-strong); border-top-color: var(--accent);
+        animation: spin .8s linear infinite; display: inline-block; vertical-align: -2px; margin-right: .35rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .details { border-top: 1px solid var(--border); padding: .75rem 1rem; font-size: .88rem; }
+    .details h3 { font-size: .8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: .25rem 0 .4rem; }
+    .details h3:not(:first-child) { margin-top: 1rem; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: .75rem; color: var(--muted); font-weight: 600; }
+    td.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; overflow-wrap: anywhere; }
+    .table-wrap { overflow-x: auto; }
+
+    ul.warnings { list-style: none; padding: 0; }
+    ul.warnings li { padding: .3rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+    .lang { display: inline-block; min-width: 3rem; font-weight: 600; color: var(--muted); }
+    .badge.minor { color: var(--muted); }
+    ul.warnings.sev-critical li { border-left: 3px solid var(--bad); padding-left: .6rem; }
+    ul.warnings.sev-moderate li { border-left: 3px solid var(--warn); padding-left: .6rem; }
+    ul.warnings.sev-minor li { border-left: 3px solid var(--border-strong); padding-left: .6rem; }
+
+    .hide-ok .release.clean { display: none; }
+    .empty { color: var(--muted); text-align: center; padding: 2rem 0; }
+</style>
+</head>
+<body>
+<main>
+    <h1>RCMP news: English / French comparison</h1>
+    <p class="subtitle">Compares the HTML structure of each news release in both languages and checks spacing and heading quality.</p>
+
+    <div class="card controls">
+        <div class="field grow">
+            <label for="rss">RSS feed URL</label>
+            <input type="text" id="rss" spellcheck="false">
+        </div>
+        <div class="field">
+            <label for="days">Last N days</label>
+            <input type="number" id="days" min="1" max="365">
+        </div>
+        <button id="run" class="primary">Run check</button>
+        <button id="stop" disabled>Stop</button>
+
+        <div class="options">
+            <label class="toggle" for="opt-critical">
+                <input type="checkbox" id="opt-critical" checked>
+                <span class="switch"></span>
+                <span class="toggle-text">
+                    <span class="toggle-title"><span class="dot critical"></span>Critical</span>
+                    <span class="toggle-desc">Image alt text and captions (French must differ from English), header order, bullet characters instead of &lt;li&gt;, French links without an “anglais” disclaimer</span>
+                </span>
+            </label>
+
+            <label class="toggle" for="opt-moderate">
+                <input type="checkbox" id="opt-moderate" checked>
+                <span class="switch"></span>
+                <span class="toggle-text">
+                    <span class="toggle-title"><span class="dot moderate"></span>Moderate</span>
+                    <span class="toggle-desc">Extra line breaks, &lt;br&gt; instead of &lt;p&gt; spacing, paragraph count EN vs FR, underlined text</span>
+                </span>
+            </label>
+
+            <label class="toggle" for="opt-minor">
+                <input type="checkbox" id="opt-minor">
+                <span class="switch"></span>
+                <span class="toggle-text">
+                    <span class="toggle-title"><span class="dot minor"></span>Minor</span>
+                    <span class="toggle-desc">Minor formatting tags (&lt;abbr&gt; &lt;em&gt; &lt;sup&gt;…), header punctuation and capitalization</span>
+                </span>
+            </label>
+        </div>
+    </div>
+
+    <div class="summary" id="summary"></div>
+
+    <div id="fatal"></div>
+
+    <div class="toolbar">
+        <span class="status" id="status"></span>
+        <label><input type="checkbox" id="only-problems"> Only show releases with problems</label>
+    </div>
+
+    <div id="results"></div>
+</main>
+
+<script>
+(() => {
+    const $ = id => document.getElementById(id);
+
+    // Small DOM helper. Text is always inserted as text (never as HTML), because
+    // titles and URLs come from a remote feed.
+    function h(tag, props = {}, ...children) {
+        const el = document.createElement(tag);
+        for (const [key, value] of Object.entries(props)) {
+            if (key === 'class') el.className = value;
+            else if (value !== null && value !== undefined) el.setAttribute(key, value);
+        }
+        for (const child of children.flat()) {
+            if (child === null || child === undefined || child === false) continue;
+            el.append(child.nodeType ? child : document.createTextNode(String(child)));
+        }
+        return el;
+    }
+
+    const state = { source: null, releases: [], results: [], cards: [] };
+
+    // ---------- helpers ----------
+    function formatDate(iso) {
+        return new Date(iso).toLocaleString('en-CA', {
+            year: 'numeric', month: 'short', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', hour12: false
+        });
+    }
+
+    function safeHref(url) {
+        try {
+            const u = new URL(url);
+            return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null;
+        } catch { return null; }
+    }
+
+    function link(url, label) {
+        const href = safeHref(url);
+        return href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label) : null;
+    }
+
+    const DIFF_LABELS = {
+        TAG_MISMATCH: 'Tag mismatch',
+        MISSING_IN_FRENCH: 'Missing in FR',
+        EXTRA_IN_FRENCH: 'Extra in FR'
+    };
+
+    // ---------- summary ----------
+    const SEVERITIES = [
+        { id: 'critical', label: 'Critical', badge: 'bad', icon: '❌' },
+        { id: 'moderate', label: 'Moderate', badge: 'warn', icon: '⚠' },
+        { id: 'minor', label: 'Minor', badge: 'minor', icon: 'ℹ' }
+    ];
+
+    function countIssues(results, severity) {
+        return results.reduce((sum, r) =>
+            sum + (r.warnings || []).filter(w => w.severity === severity).length, 0);
+    }
+
+    function renderSummary() {
+        const done = state.results.filter(Boolean);
+        const count = fn => done.filter(fn).length;
+
+        const stats = [
+            ['Releases found', state.releases.length, ''],
+            ['Releases checked', count(r => r.status === 'checked'), ''],
+            ['Structure matches', count(r => r.status === 'checked' && !r.differences.length), 'ok'],
+            ['HTML mismatches', count(r => r.status === 'checked' && r.differences.length), 'bad'],
+            ['Critical issues', countIssues(done, 'critical'), 'bad'],
+            ['Moderate issues', countIssues(done, 'moderate'), 'warn'],
+            ['Minor issues', countIssues(done, 'minor'), 'minor'],
+            ['French missing', count(r => r.status === 'missing_french'), 'warn'],
+            ['Errors', count(r => r.status === 'error'), 'bad']
+        ];
+
+        $('summary').replaceChildren(...stats.map(([label, n, kind]) =>
+            h('div', { class: `card stat ${kind}` }, h('div', { class: 'n' }, n), h('div', { class: 'l' }, label))
+        ));
+    }
+
+    // ---------- release cards ----------
+    function badgesFor(result) {
+        if (!result) return [h('span', { class: 'badge pending' }, h('span', { class: 'spinner' }), 'checking…')];
+
+        const badges = [];
+
+        if (result.status === 'error') {
+            badges.push(h('span', { class: 'badge bad' }, '❌ error'));
+        } else if (result.status === 'missing_french') {
+            badges.push(h('span', { class: 'badge warn' }, '⚠ French version not found'));
+        } else {
+            badges.push(result.differences.length
+                ? h('span', { class: 'badge bad' }, `❌ ${result.differences.length} structural difference(s)`)
+                : h('span', { class: 'badge ok' }, '✅ structure matches'));
+
+            for (const sev of SEVERITIES) {
+                const n = result.warnings.filter(w => w.severity === sev.id).length;
+                if (n) badges.push(h('span', { class: `badge ${sev.badge}` }, `${sev.icon} ${n} ${sev.id}`));
+            }
+        }
+
+        return badges;
+    }
+
+    function detailsFor(result) {
+        if (!result) return null;
+
+        const parts = [];
+
+        if (result.status === 'error') {
+            parts.push(h('h3', {}, 'Error'), h('p', { class: 'mono' }, result.error));
+        }
+
+        if (result.differences?.length) {
+            parts.push(
+                h('h3', {}, 'HTML structural differences'),
+                h('div', { class: 'table-wrap' }, h('table', {},
+                    h('thead', {}, h('tr', {}, ['Type', 'EN', 'FR', 'Path'].map(t => h('th', {}, t)))),
+                    h('tbody', {}, result.differences.map(d => h('tr', {},
+                        h('td', {}, DIFF_LABELS[d.type] || d.type),
+                        h('td', { class: 'mono' }, d.enTag ? `line ${d.enLine}: <${d.enTag}>` : '—'),
+                        h('td', { class: 'mono' }, d.frTag ? `line ${d.frLine}: <${d.frTag}>` : '—'),
+                        h('td', { class: 'mono' }, d.path)
+                    )))
+                ))
+            );
+        }
+
+        for (const sev of SEVERITIES) {
+            const items = (result.warnings || []).filter(w => w.severity === sev.id);
+            if (!items.length) continue;
+
+            parts.push(
+                h('h3', {}, `${sev.label} issues (${items.length})`),
+                h('ul', { class: `warnings sev-${sev.id}` }, items.map(w => h('li', {},
+                    h('span', { class: 'lang' }, w.language),
+                    w.line ? h('span', { class: 'mono' }, `line ${w.line}: `) : null,
+                    w.message
+                )))
+            );
+        }
+
+        return parts.length ? h('div', { class: 'details' }, parts) : null;
+    }
+
+    function renderCard(index) {
+        const release = state.releases[index];
+        const result = state.results[index];
+        const hasProblem = !!result && (
+            result.status !== 'checked' || result.differences.length || result.warnings.length
+        );
+
+        const card = h('div', { class: `card release${result && !hasProblem ? ' clean' : ''}` },
+            h('div', { class: 'release-head' },
+                h('div', { class: 'release-main' },
+                    h('div', { class: 'release-date' }, formatDate(release.pubDate)),
+                    h('div', { class: 'release-title' }, release.title),
+                    h('div', { class: 'release-links' },
+                        link(release.link, 'English article ↗'),
+                        result?.frUrl ? link(result.frUrl, 'French article ↗') : null
+                    )
+                ),
+                h('div', { class: 'badges' }, badgesFor(result))
+            ),
+            detailsFor(result)
+        );
+
+        state.cards[index].replaceWith(card);
+        state.cards[index] = card;
+    }
+
+    // ---------- run ----------
+    function setRunning(running) {
+        $('run').disabled = running;
+        $('stop').disabled = !running;
+        $('rss').disabled = running;
+        $('days').disabled = running;
+        $('opt-critical').disabled = running;
+        $('opt-moderate').disabled = running;
+        $('opt-minor').disabled = running;
+    }
+
+    function finish(message) {
+        if (state.source) { state.source.close(); state.source = null; }
+        setRunning(false);
+        $('status').textContent = message;
+    }
+
+    function start() {
+        if (state.source) state.source.close();
+
+        state.releases = [];
+        state.results = [];
+        state.cards = [];
+        $('results').replaceChildren();
+        $('fatal').replaceChildren();
+        renderSummary();
+        setRunning(true);
+        $('status').textContent = 'Loading RSS feed…';
+
+        const params = new URLSearchParams({
+            rss: $('rss').value.trim(),
+            days: $('days').value,
+            critical: $('opt-critical').checked ? '1' : '0',
+            moderate: $('opt-moderate').checked ? '1' : '0',
+            minor: $('opt-minor').checked ? '1' : '0'
+        });
+        const source = new EventSource(`/api/run?${params}`);
+        state.source = source;
+
+        source.addEventListener('start', event => {
+            state.releases = JSON.parse(event.data).releases;
+            state.results = new Array(state.releases.length).fill(null);
+
+            if (!state.releases.length) {
+                $('results').replaceChildren(h('div', { class: 'empty' }, 'No recent releases found.'));
+                return finish('Done.');
+            }
+
+            state.cards = state.releases.map(() => h('div'));
+            $('results').replaceChildren(...state.cards);
+            state.releases.forEach((_, i) => renderCard(i));
+            renderSummary();
+            $('status').textContent = `Checking ${state.releases.length} release(s)…`;
+        });
+
+        source.addEventListener('release', event => {
+            const { index, result } = JSON.parse(event.data);
+            state.results[index] = result;
+            renderCard(index);
+            renderSummary();
+
+            const done = state.results.filter(Boolean).length;
+            $('status').textContent = `Checked ${done} of ${state.releases.length}…`;
+        });
+
+        source.addEventListener('done', () => finish(`Done. ${state.releases.length} release(s) processed.`));
+
+        source.addEventListener('fatal', event => {
+            $('fatal').replaceChildren(h('div', { class: 'fatal' }, 'Error: ' + JSON.parse(event.data).message));
+            finish('Stopped because of an error.');
+        });
+
+        // Network failure or the server was stopped (not one of our own events).
+        source.onerror = () => {
+            if (state.source) finish('Connection lost.');
+        };
+    }
+
+    $('run').addEventListener('click', start);
+    $('stop').addEventListener('click', () => finish('Stopped.'));
+    $('rss').addEventListener('keydown', e => { if (e.key === 'Enter') start(); });
+    $('only-problems').addEventListener('change', e => {
+        $('results').classList.toggle('hide-ok', e.target.checked);
+    });
+
+    // Defaults come from the server (the same values as the original script).
+    fetch('/api/defaults')
+        .then(r => r.json())
+        .then(d => { $('rss').value = d.rss; $('days').value = d.days; })
+        .catch(() => { $('rss').value = 'https://rcmp.ca/en/news-nouvelles/rss/bc-cb'; $('days').value = 14; });
+
+    renderSummary();
+})();
+</script>
+</body>
+</html>
