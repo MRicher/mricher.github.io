@@ -40,6 +40,7 @@ input,textarea{font:inherit;padding:8px;border:1px solid var(--line);border-radi
 ::placeholder{color:var(--muted)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ans{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#login:not([hidden]){display:grid;gap:8px;max-width:420px}
 body.adm .wrap{max-width:none;padding:14px 24px}
 @media(min-width:1000px){
   body.adm .adm-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(380px,1fr);gap:14px;align-items:start}
@@ -63,7 +64,7 @@ body.adm .wrap{max-width:none;padding:14px 24px}
   <div id="home" class="home card"></div>
   <div id="player" hidden></div>
   <div id="admin" hidden>
-    <div id="login" class="card" hidden style="display:grid;gap:8px;max-width:420px">
+    <div id="login" class="card" hidden>
       <b id="loginT">Host sign-in / Connexion de l’animateur</b>
       <input id="lemail" type="email" autocomplete="username" placeholder="Email / Courriel" aria-label="Email">
       <input id="lpass" type="password" autocomplete="current-password" placeholder="Password / Mot de passe" aria-label="Password">
@@ -115,9 +116,9 @@ const cur=()=>S.qs[S.qi];
 
 function shell(){
   document.documentElement.lang=lang;
-  $("title").textContent=t("title");
-  $("addSum").textContent=t("add");
   const v=view();
+  $("title").textContent=v==="admin"?"Host Panel / Panneau de l’animateur":t("title");
+  $("addSum").textContent=t("add");
   document.body.classList.toggle("adm",v==="admin");
   $("home").hidden=v!=="home";$("player").hidden=v!=="player";$("admin").hidden=v!=="admin";
 }
@@ -150,7 +151,7 @@ function renderAdmin(){
   const c=cur();
   const ans=c.a.map((a,i)=>`<div class="ans"><div><b>${i+1}.</b> ${esc(a.en)} <span class="muted">/ ${esc(a.fr)}</span> · <b>${a.pts}</b></div>
    <button data-rv="${i}" class="${S.rev[i]?"on":"p"}">${S.rev[i]?t("hide"):t("reveal")}</button></div>`).join("");
-  el.innerHTML=`<div class="adm-grid"><div class="adm-main"><div class="card muted tiny">${t("hint")}</div>${boardHTML()}
+  el.innerHTML=`<div class="adm-grid"><div class="adm-main">${boardHTML()}
   <div class="card"><b>${esc(c.q.en)}</b><br><span class="muted">${esc(c.q.fr)}</span>${ans}</div></div>
   <div class="adm-side">
   <div class="card row"><button data-act="showq" class="${S.showQ?"on":"p"}">${S.showQ?t("hideQ"):t("showQ")}</button></div>
