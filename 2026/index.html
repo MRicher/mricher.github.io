@@ -40,6 +40,11 @@ input,textarea{font:inherit;padding:8px;border:1px solid var(--line);border-radi
 ::placeholder{color:var(--muted)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ans{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+body.adm .wrap{max-width:none;padding:14px 24px}
+@media(min-width:1000px){
+  body.adm .adm-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(380px,1fr);gap:14px;align-items:start}
+  body.adm .adm-side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -113,6 +118,7 @@ function shell(){
   $("title").textContent=t("title");
   $("addSum").textContent=t("add");
   const v=view();
+  document.body.classList.toggle("adm",v==="admin");
   $("home").hidden=v!=="home";$("player").hidden=v!=="player";$("admin").hidden=v!=="admin";
 }
 function msg(k){return `<div class="card muted">${t(k)}</div>`;}
@@ -144,8 +150,9 @@ function renderAdmin(){
   const c=cur();
   const ans=c.a.map((a,i)=>`<div class="ans"><div><b>${i+1}.</b> ${esc(a.en)} <span class="muted">/ ${esc(a.fr)}</span> · <b>${a.pts}</b></div>
    <button data-rv="${i}" class="${S.rev[i]?"on":"p"}">${S.rev[i]?t("hide"):t("reveal")}</button></div>`).join("");
-  el.innerHTML=`<div class="card muted tiny">${t("hint")}</div>${boardHTML()}
-  <div class="card"><b>${esc(c.q.en)}</b><br><span class="muted">${esc(c.q.fr)}</span>${ans}</div>
+  el.innerHTML=`<div class="adm-grid"><div class="adm-main"><div class="card muted tiny">${t("hint")}</div>${boardHTML()}
+  <div class="card"><b>${esc(c.q.en)}</b><br><span class="muted">${esc(c.q.fr)}</span>${ans}</div></div>
+  <div class="adm-side">
   <div class="card row"><button data-act="showq" class="${S.showQ?"on":"p"}">${S.showQ?t("hideQ"):t("showQ")}</button></div>
   <div class="card row">
     <button class="d" data-act="strike">${t("strike")}</button>
@@ -158,7 +165,7 @@ function renderAdmin(){
     <button class="p" data-act="next" ${S.qi>=S.qs.length-1?"disabled":""}>${t("next")} ▶</button>
     <button data-act="rr">${t("resetRound")}</button><button class="d" data-act="rs">${t("resetScores")}</button></div>
   <div class="card row"><input id="tnA" value="${esc(S.A.n)}" placeholder="${t("team")} 1" style="flex:1;min-width:140px">
-    <input id="tnB" value="${esc(S.B.n)}" placeholder="${t("team")} 2" style="flex:1;min-width:140px"></div>`;
+    <input id="tnB" value="${esc(S.B.n)}" placeholder="${t("team")} 2" style="flex:1;min-width:140px"></div></div></div>`;
   $("tnA").onchange=e=>{const n=clone();n.A.n=e.target.value;save(n)};
   $("tnB").onchange=e=>{const n=clone();n.B.n=e.target.value;save(n)};
 }
@@ -228,7 +235,6 @@ function applySnap(snap){
   else status="wait";
   render();
 }
-/* ===== FIREBASE SETTINGS: paste yours here (see setup steps) ===== */
 const FIREBASE_CONFIG={apiKey:"AIzaSyDGh7Z3lqqABQdsRZZtNPByZVxooKMs8_Q",authDomain:"family-feud-d21be.firebaseapp.com",projectId:"family-feud-d21be",storageBucket:"family-feud-d21be.firebasestorage.app",messagingSenderId:"506950216904",appId:"1:506950216904:web:c9f34880f72a9dd1d749fd"};
 (async()=>{
   render();
