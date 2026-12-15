@@ -58,7 +58,7 @@
   <button id="bannerRemove">Remove banner</button>
 </div>
 <p class="hint">Banner size: 1200 × 300 px, JPEG at 80% quality, 72 PPI.</p>
-<p>Add items inside each section. <b>Drag</b> an item by its ⠿ handle to reorder it, or to move it to another section (the Up and Down buttons do the same from the keyboard). Items print in the order shown. A section only prints when it has at least one item. Subheadings (h3) are available in Commissioner’s spotlight and Your workplace.</p>
+<p>Add items inside each section. <b>Drag</b> an item by its ⠿ handle to reorder it, or to move it to another section (the Up and Down buttons do the same from the keyboard). Items print in the order shown. Commissioner’s spotlight and Your workplace only print when they have at least one item, and they can use subheadings (h3). The other four sections are pre-written and always print.</p>
 
 <div id="items"></div>
 
@@ -83,11 +83,37 @@ const today = () => new Date().toISOString().slice(0,10);
 const SECTIONS = [
   { id: "spotlight", en: "Commissioner’s spotlight", fr: "Le coup de projecteur du commissaire", sub: true },
   { id: "workplace", en: "Your workplace", fr: "Votre milieu de travail", sub: true },
-  { id: "divisions", en: "News from the Divisions and Regions", fr: "Nouvelles des divisions et des régions" },
-  { id: "watch", en: "Watch Commanders", fr: "Commandants de quart" },
-  { id: "feedback", en: "Tell us how we did", fr: "Dites-nous ce que vous en pensez" },
-  { id: "contact", en: "Get in Touch", fr: "Pour nous joindre" }
+  { id: "divisions", en: "News from the Divisions and Regions", fr: "Nouvelles des divisions et des régions",
+    fixed: {
+      en: () => `Looking for news from your Division or Region? Visit the ${lnk(INFOWEB_EN, "What’s new in the Divisions")} page on the Infoweb.`,
+      fr: () => `Vous cherchez des nouvelles de votre division ou de votre région? Consultez la page ${lnk(INFOWEB_FR, "Quoi de neuf dans les divisions")} sur l’Infoweb.`
+    } },
+  { id: "watch", en: "Watch Commanders", fr: "Commandants de quart",
+    fixed: {
+      en: () => `Watch Commanders, we encourage you to print this email and use it in whatever way suits your team’s needs.`,
+      fr: () => `Commandants de quart, nous vous encourageons à imprimer ce courriel et à l’utiliser de la façon qui convient le mieux aux besoins de votre équipe.`
+    } },
+  { id: "feedback", en: "Tell us how we did", fr: "Dites-nous ce que vous en pensez",
+    fixed: {
+      en: () => `We value your feedback. ${mailLnk("Send us your review", "10-4 Bulletin feedback")} of this edition of the 10-4 Bulletin so we can improve the next one.`,
+      fr: () => `Vos commentaires comptent pour nous. ${mailLnk("Envoyez-nous votre évaluation", "Commentaires sur le Bulletin 10-4")} de cette édition du Bulletin 10-4 afin que nous puissions améliorer la prochaine.`
+    } },
+  { id: "contact", en: "Get in Touch", fr: "Pour nous joindre",
+    fixed: {
+      en: () => `Have a question about the 10-4 Bulletin? Want to know how to submit an item, or why we do things a certain way? Contact the 10-4 team at ${emailText()}.`,
+      fr: () => `Vous avez une question sur le Bulletin 10-4? Vous voulez savoir comment soumettre un article, ou pourquoi nous procédons d’une certaine façon? Communiquez avec l’équipe du 10-4 à ${emailText()}.`
+    } }
 ];
+
+/* Pre-written section settings. Set CONTACT_EMAIL to the 10-4 team address. */
+const CONTACT_EMAIL = "";
+const INFOWEB_EN = "https://infoweb.rcmp-grc.gc.ca/wir-rs/division-eng.htm";
+const INFOWEB_FR = "https://infoweb.rcmp-grc.gc.ca/wir-rs/division-fra.htm";
+const lnk = (href, text) => `<a href="${href}" style="color:#0b4fb3;text-decoration:underline;">${text}</a>`;
+const emailText = () => CONTACT_EMAIL ? lnk("mailto:" + CONTACT_EMAIL, CONTACT_EMAIL) : "[team email address]";
+const mailLnk = (text, subject) => CONTACT_EMAIL
+  ? lnk("mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(subject), text)
+  : text;
 
 const blank = (section) => ({ section: section || SECTIONS[0].id, subEn: "", subFr: "",
   headlineEn: "", headlineFr: "", urlEn: "", urlFr: "",
@@ -238,6 +264,13 @@ function renderEditor() {
     const wrap = document.createElement("section");
     wrap.className = "sec";
     wrap.setAttribute("aria-label", sec.en);
+    if (sec.fixed) {
+      wrap.innerHTML = `<h2></h2><p class="hint">Pre-written message. It prints in every edition.</p>` +
+        `<p><b>EN</b> ${sec.fixed.en()}</p><p lang="fr-CA"><b>FR</b> ${sec.fixed.fr()}</p>`;
+      wrap.querySelector("h2").textContent = sec.en;
+      host.appendChild(wrap);
+      return;
+    }
     wrap.innerHTML = `<h2></h2><div class="list"></div><div class="bar"><button type="button" data-add>+ Add item</button></div>`;
     wrap.querySelector("h2").textContent = sec.en;
     const list = wrap.querySelector(".list");
@@ -384,6 +417,11 @@ function rowsHtml(lang, locale, emptyText) {
   const fr = lang === "Fr";
   const all = items.filter(it => String(it["headline" + lang]).trim());
   const html = SECTIONS.map(sec => {
+    if (sec.fixed) {
+      return `<div${fr ? ` lang="${LANG_FR}"` : ""} style="margin:0 0 24px 0;">` +
+        `<h2 style="margin:0 0 12px 0;padding:0 0 4px 0;${FONT}font-size:24px;line-height:1.3;color:#1a1a1a;border-bottom:2px solid #1a1a1a;">${esc(sec[fr ? "fr" : "en"])}</h2>` +
+        `<p style="margin:0;${BASE}">${sec.fixed[fr ? "fr" : "en"]()}</p></div>`;
+    }
     const inSec = all.filter(it => it.section === sec.id);
     if (!inSec.length) return "";
     let body = "";
@@ -433,6 +471,7 @@ const AMBIGUOUS_LINKS = /^(click here|here|read more|more|continue|learn more|cl
 
 function checkIssues() {
   const out = [];
+  if (!CONTACT_EMAIL) out.push("The 10-4 team email address is not set (CONTACT_EMAIL). Get in Touch and Tell us how we did need it.");
   const alt = $("bannerAlt").value.trim();
   if (banner && /^(image|photo|picture|graphic|illustration)\s+(of|de)\b/i.test(alt))
     out.push("Banner alt text should not start with \u201cimage of\u201d or \u201cphoto of\u201d.");
