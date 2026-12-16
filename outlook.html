@@ -999,32 +999,56 @@
   .qbox { background: #fff; font: inherit; }
   .qbox .ql-editor { min-height: 5rem; font-size: 1rem; font-family: inherit; }
   .qfield .ql-toolbar.ql-snow { background: #fafafa; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .skip { position: absolute; left: -9999px; top: 0; background: #fff; color: #0b4fb3; padding: .5rem 1rem; z-index: 100; }
+  .skip:focus { left: .5rem; top: .5rem; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+  summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b4fb3; outline-offset: 2px; }
+  .qbox .ql-editor:focus { outline: 3px solid #0b4fb3; outline-offset: 1px; }
+  #preview:focus { outline: none; }
+  .check h2 { font-size: 1rem; margin: 0; }
+  .bar input { max-width: 100%; }
+  .meta select { max-width: 22rem; }
+  @media (max-width: 1100px) {
+    html, body { height: auto; }
+    .app { display: block; height: auto; }
+    .editor-pane, .preview-pane { overflow: visible; }
+    .preview-pane { border-left: 0; border-top: 1px solid #ccc; }
+  }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
+<a class="skip" href="#preview">Skip to preview</a>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
 
 <div class="app">
-<div class="editor-pane">
+<main class="editor-pane">
 <h1>10-4 Studio</h1>
+<div class="bar">
+  <button id="sampleBtn" type="button">Add lorem ipsum examples</button>
+  <button id="clearBtn" type="button">Delete all</button>
+</div>
 <div class="bar">
   <label>Banner image: <input type="file" id="bannerFile" accept="image/png,image/jpeg,image/gif"></label>
   <label>Banner alt text: <input id="bannerAlt" size="40" placeholder="Describe the banner (leave empty if decorative)"></label>
-  <button id="bannerRemove">Remove banner</button>
+  <button id="bannerRemove" type="button">Remove banner</button>
 </div>
+<p id="bannerMsg" class="hint" role="alert"></p>
 
 <div id="items"></div>
 
-<div id="a11yCheck" class="check" role="status" aria-live="polite"></div>
+<section id="a11yCheck" class="check" aria-labelledby="a11yTitle"></section>
 
 <div class="bar">
-  <button id="saveBtn">Save for Outlook (.eml → .oft)</button>
+  <button id="saveBtn" type="button">Save for Outlook (.eml → .oft)</button>
 </div>
-</div>
+</main>
 
-<div class="preview-pane">
-<h2>Preview</h2>
+<aside class="preview-pane" id="preview" tabindex="-1" aria-labelledby="previewHeading">
+<h2 id="previewHeading">Preview</h2>
 <div id="content"></div>
-</div>
+</aside>
 </div>
 
 <script>
@@ -1106,6 +1130,8 @@ const blank = () => ({ section: SECTIONS[0].id, sub: "", sector: "",
 const sameSlot = (it, slot) =>
   it.section === slot.section && (it.sub || "") === slot.sub && (it.sector || "") === slot.sector;
 const slotOfItem = it => ({ section: it.section, sub: it.sub || "", sector: it.sector || "" });
+const isDirect = it => !it.sub && !it.sector;   /* items with no heading: text only */
+const nameHtml = (x, fr) => (fr && !x.fr) ? `<span lang="${LANG_EN}">${esc(x.en)}</span>` : esc(nameOf(x, fr));
 const nameOf = (x, fr) => (fr && x.fr) ? x.fr : x.en;
 
 function firstSlot(sec) {
@@ -1134,6 +1160,31 @@ const safeUrl = u => /^https?:\/\//i.test(u) ? u : "https://" + u;
 
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} }
 
+function announce(msg) {
+  const l = document.getElementById("live");
+  l.textContent = "";
+  setTimeout(() => { l.textContent = msg; }, 60);
+}
+
+function slotPath(slot) {
+  const sec = SECTIONS.find(x => x.id === slot.section);
+  if (!sec) return "";
+  const parts = [sec.en];
+  const g = (sec.groups || []).find(x => x.id === slot.sub);
+  if (g) {
+    parts.push(g.en);
+    const x = (g.groups || []).find(y => y.id === slot.sector);
+    if (x) parts.push(x.en);
+  } else if (sec.direct) parts.push("Items with no heading");
+  return parts.join(" › ");
+}
+
+function focusAdd(slot) {
+  const key = [slot.section, slot.sub, slot.sector].join("|");
+  const b = [...document.querySelectorAll("[data-add]")].find(x => x.dataset.slot === key);
+  if (b) b.focus();
+}
+
 const openItems = new Set();
 const detailsOf = new Map();
 let dragged = null;
@@ -1160,13 +1211,16 @@ function moveItem(it, target, after, slot) {
     items.push(it);
   }
   refresh();
+  const dd = detailsOf.get(it);
+  if (dd) dd.querySelector("summary").focus();
+  announce("Item moved to " + slotPath(slot) + ".");
 }
 
 function nudge(it, dir) {
   const slot = slotOfItem(it);
   const peers = items.filter(x => sameSlot(x, slot));
   const pos = peers.indexOf(it) + dir;
-  if (pos < 0 || pos >= peers.length) return;
+  if (pos < 0 || pos >= peers.length) { announce(pos < 0 ? "Already first." : "Already last."); return; }
   const target = peers[pos];
   items.splice(items.indexOf(it), 1);
   const idx = items.indexOf(target);
@@ -1174,6 +1228,7 @@ function nudge(it, dir) {
   refresh();
   const d = detailsOf.get(it);
   if (d) d.querySelector(dir > 0 ? "[data-down]" : "[data-up]").focus();
+  announce(`Moved ${dir < 0 ? "up" : "down"}. Position ${pos + 1} of ${peers.length}.`);
 }
 
 function clearDropMarks() {
@@ -1185,23 +1240,38 @@ function buildItem(it, i) {
   const d = document.createElement("details");
   d.className = "item";
   d.open = openItems.has(it);
-  const fields = FIELD_DEFS.map(([f, label, tag]) =>
-    tag === "quill"
-      ? `<div class="qfield"><span class="qlabel">${label}</span><div class="qbox" data-q="${f}"></div></div>`
-      : `<label>${label}<input data-f="${f}" value="${esc(it[f])}"></label>`).join("");
+  const fields = FIELD_DEFS.filter(([f]) => !(isDirect(it) && /^(headline|url)/.test(f))).map(([f, label, tag]) => {
+    const lg = /Fr$/.test(f) ? ' lang="fr-CA"' : "";
+    return tag === "quill"
+      ? `<div class="qfield"><span class="qlabel"${lg}>${label}</span><div class="qbox" data-q="${f}"></div></div>`
+      : `<label${lg}>${label}<input data-f="${f}"${lg} value="${esc(it[f])}"></label>`;
+  }).join("");
+  const moveOptions = '<option value="">Choose a heading</option>' +
+    allSlots().map((sl, n) => `<option value="${n}">${esc(slotPath(sl))}</option>`).join("");
   d.innerHTML =
-    `<summary><span class="handle" title="Drag to reorder or move to another heading" aria-hidden="true">⠿</span><span class="title"></span></summary>
+    `<summary><span class="handle" title="Drag to reorder or move to another heading" aria-hidden="true">⠿</span><span class="title"></span><span class="sr-only" data-path></span></summary>
      <div class="body">
        <div class="grid">${fields}</div>
        <div class="meta">
          <label>Date<input data-f="date" type="date" value="${esc(it.date)}"></label>
          <button data-up type="button">Move up</button>
          <button data-down type="button">Move down</button>
+         <label>Move to heading<select data-moveto>${moveOptions}</select></label>
+         <button data-move type="button">Move</button>
          <button data-del type="button">Delete item</button>
        </div>
      </div>`;
   const title = d.querySelector(".title");
-  const setTitle = () => { title.textContent = String(it.headlineEn).trim() || `Item ${i + 1}`; };
+  const snippet = String(it.summaryEn || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 50);
+  const setTitle = () => {
+    title.textContent = (isDirect(it) ? snippet : String(it.headlineEn).trim()) || `Item ${i + 1}`;
+    const nm = title.textContent;
+    d.querySelector("[data-up]").setAttribute("aria-label", `Move up: ${nm}`);
+    d.querySelector("[data-down]").setAttribute("aria-label", `Move down: ${nm}`);
+    d.querySelector("[data-move]").setAttribute("aria-label", `Move: ${nm}`);
+    d.querySelector("[data-del]").setAttribute("aria-label", `Delete item: ${nm}`);
+  };
+  d.querySelector("[data-path]").textContent = " (" + slotPath(slotOfItem(it)) + ")";
   setTitle();
   let qDone = false;
   const initQuills = () => {
@@ -1225,8 +1295,16 @@ function buildItem(it, i) {
     });
   });
   d.querySelector("[data-del]").addEventListener("click", () => {
+    const slot = slotOfItem(it);
     items.splice(items.indexOf(it), 1); openItems.delete(it);
     refresh();
+    focusAdd(slot);
+    announce("Item deleted.");
+  });
+  d.querySelector("[data-move]").addEventListener("click", () => {
+    const sel = d.querySelector("[data-moveto]");
+    if (!sel.value) { announce("Choose a heading first."); sel.focus(); return; }
+    moveItem(it, null, false, allSlots()[Number(sel.value)]);
   });
   d.querySelector("[data-up]").addEventListener("click", () => nudge(it, -1));
   d.querySelector("[data-down]").addEventListener("click", () => nudge(it, 1));
@@ -1267,8 +1345,12 @@ function buildItem(it, i) {
 
 function buildSlot(slot) {
   const box = document.createElement("div");
-  box.innerHTML = `<div class="list"></div><div class="bar"><button type="button" data-add>+ Add item</button></div>`;
+  box.innerHTML = `<div class="list" role="group"></div><div class="bar"><button type="button" data-add><span aria-hidden="true">+ </span>Add item</button></div>`;
   const list = box.querySelector(".list");
+  list.setAttribute("aria-label", slotPath(slot));
+  const addBtn = box.querySelector("[data-add]");
+  addBtn.dataset.slot = [slot.section, slot.sub, slot.sector].join("|");
+  addBtn.setAttribute("aria-label", "Add item to " + slotPath(slot));
   const inSlot = items.filter(it => sameSlot(it, slot));
   if (!inSlot.length) {
     const p = document.createElement("p");
@@ -1301,6 +1383,7 @@ function buildSlot(slot) {
     refresh();
     const d = detailsOf.get(item);
     if (d) { d.scrollIntoView({ block: "nearest" }); d.querySelector("input").focus(); }
+    announce("Item added to " + slotPath(slot) + ".");
   });
   return box;
 }
@@ -1523,13 +1606,40 @@ function makeQuill(box, it, f, label) {
   const q = new Quill(box, {
     theme: "snow",
     formats: ["bold", "italic", "link", "list"],
-    modules: { toolbar: [["bold", "italic"], [{ list: "ordered" }, { list: "bullet" }], ["link"], ["clean"]] }
+    modules: {
+      toolbar: [["bold", "italic"], [{ list: "ordered" }, { list: "bullet" }], ["link"], ["clean"]],
+      /* Remove Quill's Tab bindings so Tab always moves focus out of the editor (no keyboard trap). */
+      keyboard: { bindings: { tab: false, indent: false, outdent: false,
+        "indent code-block": false, "outdent code-block": false, "remove tab": false } }
+    }
   });
   q.root.setAttribute("aria-label", label);
   const bar = box.previousElementSibling;
   if (bar) Object.entries(TOOLBAR_LABELS).forEach(([sel, name]) =>
     bar.querySelectorAll(sel).forEach(b => { b.setAttribute("aria-label", name); b.setAttribute("title", name); }));
-  q.clipboard.dangerouslyPasteHTML(it[f] || "", "api");
+  q.root.setAttribute("role", "textbox");
+  q.root.setAttribute("aria-multiline", "true");
+  if (/Fr$/.test(f)) q.root.setAttribute("lang", "fr-CA");
+  if (bar) { bar.setAttribute("role", "toolbar"); bar.setAttribute("aria-label", "Formatting: " + label); }
+  const tip = box.querySelector(".ql-tooltip");
+  if (tip) {
+    const inp = tip.querySelector("input");
+    if (inp) inp.setAttribute("aria-label", "Link address");
+    [[".ql-action", "Save link"], [".ql-remove", "Remove link"]].forEach(([sel, name]) => {
+      const a = tip.querySelector(sel);
+      if (!a) return;
+      a.setAttribute("role", "button"); a.setAttribute("tabindex", "0"); a.setAttribute("aria-label", name);
+      a.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); a.click(); } });
+    });
+  }
+  const press = (sel, on) => bar && bar.querySelectorAll(sel).forEach(b => b.setAttribute("aria-pressed", on ? "true" : "false"));
+  const sync = () => {
+    const fm = q.getSelection() ? q.getFormat() : {};
+    press(".ql-bold", !!fm.bold); press(".ql-italic", !!fm.italic); press(".ql-link", !!fm.link);
+    press('.ql-list[value="ordered"]', fm.list === "ordered"); press('.ql-list[value="bullet"]', fm.list === "bullet");
+  };
+  q.on("editor-change", sync); sync();
+  q.setContents(q.clipboard.convert(it[f] || ""), "silent");   /* does not move focus */
   q.history.clear();
   q.on("text-change", (delta, old, source) => {
     if (source === "api") return;
@@ -1574,8 +1684,9 @@ function fileBaseName(now) {
 
 function itemHtml(it, lang, locale, last, level) {
   const fr = lang === "Fr";
-  const headline = cleanHeadline(it["headline" + lang], fr);
-  const url = (it["url" + lang] || it.urlEn || it.urlFr || "").trim();
+  const direct = isDirect(it);
+  const headline = direct ? "" : cleanHeadline(it["headline" + lang], fr);
+  const url = direct ? "" : (it["url" + lang] || it.urlEn || it.urlFr || "").trim();
   const summary = String(it["summary" + lang] || "").trim();
   const h = url
     ? `<a href="${esc(safeUrl(url))}" style="${LINK}">${esc(headline)}</a>`
@@ -1583,14 +1694,14 @@ function itemHtml(it, lang, locale, last, level) {
   const cleaned = summary ? sanitizeSummary(summary, fr) : "";
   const sum = cleaned ? `<div style="margin:8px 0 0 0;${BASE}">${cleaned}</div>` : "";
   return `<div style="margin:0 0 20px 0;padding:0 0 ${last ? 0 : 20}px 0;${last ? "" : ITEM_DIVIDER}">` +
-    `<h${level} style="margin:0 0 4px 0;${FONT}font-size:18px;line-height:1.4;color:#1a1a1a;">${h}</h${level}>` +
+    (direct ? "" : `<h${level} style="margin:0 0 4px 0;${FONT}font-size:18px;line-height:1.4;color:#1a1a1a;">${h}</h${level}>`) +
     `<p style="margin:0;${BASE}">${fmtDate(it.date, locale)}</p>` +
     sum + `</div>`;
 }
 
 function rowsHtml(lang, locale, emptyText) {
   const fr = lang === "Fr";
-  const all = items.filter(it => String(it["headline" + lang]).trim());
+  const all = items.filter(it => isDirect(it) ? String(it["summary" + lang] || "").trim() : String(it["headline" + lang]).trim());
   const html = SECTIONS.map(sec => {
     if (sec.fixed) {
       return `<div${fr ? ` lang="${LANG_FR}"` : ""} style="margin:0 0 24px 0;">` +
@@ -1611,10 +1722,10 @@ function rowsHtml(lang, locale, emptyText) {
       const parts = slots.map(({ slot, x }) => {
         const list = all.filter(it => sameSlot(it, slot));
         if (!list.length) return "";
-        return (x ? `<h4 style="${H4}">${esc(nameOf(x, fr))}</h4>` : "") +
+        return (x ? `<h4 style="${H4}">${nameHtml(x, fr)}</h4>` : "") +
           list.map((it, i) => itemHtml(it, lang, locale, i === list.length - 1, x ? 5 : 4)).join("");
       }).join("");
-      if (parts) body += `<h3 style="${H3}">${esc(nameOf(g, fr))}</h3>` + parts;
+      if (parts) body += `<h3 style="${H3}">${nameHtml(g, fr)}</h3>` + parts;
     });
     if (!body) return "";
     return `<div${fr ? ` lang="${LANG_FR}"` : ""} style="margin:0 0 24px 0;">` +
@@ -1635,7 +1746,7 @@ function contentHtml(forExport) {
   const footer = TEMP_FOOTER_IMAGE
     ? `<div style="margin:16px 0 0 0;"><img src="${forExport ? "cid:footer" : TEMP_FOOTER_IMAGE}" alt="" width="600" height="72" style="display:block;width:100%;max-width:600px;height:auto;border:0;-ms-interpolation-mode:bicubic;"></div>`
     : "";
-  return `<div style="width:100%;max-width:600px;">` +
+  return `<div style="width:100%;max-width:600px;overflow-wrap:break-word;word-wrap:break-word;">` +
     jump + img + title +
     rowsHtml("En", LANG_EN, "No items.") +
     frTitle +
@@ -1661,6 +1772,8 @@ function checkIssues() {
   if (banner && /^(image|photo|picture|graphic|illustration)\s+(of|de)\b/i.test(alt))
     out.push("Banner alt text should not start with \u201cimage of\u201d or \u201cphoto of\u201d.");
   if (banner && alt.length > 140) out.push("Banner alt text is longer than 140 characters.");
+  if (banner && !alt) out.push("The banner has no alt text. Add a description, or leave it empty only if the banner is purely decorative.");
+  if (TEMP_FOOTER_IMAGE) out.push("The footer image is treated as decorative (empty alt text). Confirm it contains no information, or add alt text.");
   items.forEach((it, i) => {
     const name = String(it.headlineEn).trim() || `Item ${i + 1}`;
     [["En", "English"], ["Fr", "French"]].forEach(([lang, label]) => {
@@ -1688,7 +1801,7 @@ function checkIssues() {
 
 function renderCheck() {
   const issues = checkIssues();
-  $("a11yCheck").innerHTML = "<strong>Accessibility check</strong>" +
+  $("a11yCheck").innerHTML = "<h2 id=\"a11yTitle\">Accessibility check</h2>" +
     (issues.length
       ? "<ul>" + issues.map(t => `<li>${esc(t)}</li>`).join("") + "</ul>"
       : "<p>No issues found.</p>") +
@@ -1734,7 +1847,7 @@ function buildEml(subject, html, images) {
 $("saveBtn").addEventListener("click", () => {
   const subject = SUBJECT;
   const lang = LANG_EN;
-  const html = `<!DOCTYPE html><html lang="${lang}" xml:lang="${lang}"><head><meta charset="utf-8"><title>${esc(subject)}</title></head><body>` +
+  const html = `<!DOCTYPE html><html lang="${lang}" xml:lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(subject)}</title></head><body>` +
                contentHtml(true) + "</body></html>";
   const images = [
     banner && { cid: "banner", dataUrl: banner.dataUrl },
@@ -1746,6 +1859,8 @@ $("saveBtn").addEventListener("click", () => {
   a.download = fileBaseName(new Date()) + ".eml";
   document.body.appendChild(a); a.click(); a.remove();
   URL.revokeObjectURL(a.href);
+  const n = checkIssues().length;
+  announce(n ? `Saved. ${n} accessibility ${n === 1 ? "issue" : "issues"} to review.` : "Saved. The built-in check found no issues. Also run Outlook’s Accessibility Checker.");
 });
 
 function setJpegPpi(dataUrl, ppi) {
@@ -1793,11 +1908,13 @@ $("bannerFile").addEventListener("change", e => {
     try {
       banner = { dataUrl: await processBanner(r.result) };
     } catch (err) {
-      alert("Could not read that image.");
+      $("bannerMsg").textContent = "Could not read that image.";
       return;
     }
     try { localStorage.setItem("newsBanner", JSON.stringify(banner)); } catch (err) {}
+    $("bannerMsg").textContent = "";
     renderPreview();
+    announce("Banner added. Add alt text for the banner.");
   };
   r.readAsDataURL(f);
 });
@@ -1806,9 +1923,50 @@ $("bannerRemove").addEventListener("click", () => {
   try { localStorage.removeItem("newsBanner"); } catch (err) {}
   $("bannerFile").value = "";
   renderPreview();
+  announce("Banner removed.");
 });
 
 ["bannerAlt"].forEach(id => $(id).addEventListener("input", renderPreview));
+
+/* ---------- Example entries and delete all ---------- */
+function allSlots() {
+  const out = [];
+  SECTIONS.forEach(sec => {
+    if (sec.fixed) return;
+    if (sec.direct) out.push({ section: sec.id, sub: "", sector: "", label: "" });
+    sec.groups.forEach(g => {
+      if (g.groups) g.groups.forEach(x => out.push({ section: sec.id, sub: g.id, sector: x.id, label: x.en }));
+      else out.push({ section: sec.id, sub: g.id, sector: "", label: g.en });
+    });
+  });
+  return out;
+}
+
+$("sampleBtn").addEventListener("click", () => {
+  allSlots().forEach((slot, i) => {
+    const intro = "Lorem ipsum dolor sit amet, <strong>consectetur</strong> adipiscing elit. Sed do <em>eiusmod</em> tempor incididunt.";
+    const list = i % 3 === 0 ? "<ul><li>Ut enim ad minim veniam</li><li>Quis nostrud exercitation</li></ul>" : "";
+    const summary = `<p>${intro}</p>${list}`;
+    const label = slot.label ? ` – ${slot.label}` : "";
+    items.push(Object.assign(blank(), slot, {
+      headlineEn: slot.sub || slot.sector ? `Lorem ipsum dolor sit amet${label}` : "",
+      headlineFr: slot.sub || slot.sector ? `Lorem ipsum dolor sit amet${label}` : "",
+      urlEn: "https://example.com/en/lorem-ipsum",
+      urlFr: "https://example.com/fr/lorem-ipsum",
+      summaryEn: summary, summaryFr: summary
+    }));
+  });
+  refresh();
+  announce("Example entries added.");
+});
+
+$("clearBtn").addEventListener("click", () => {
+  if (!items.length) return;
+  if (!confirm("Delete all items? This cannot be undone.")) return;
+  items = []; openItems.clear();
+  refresh();
+  announce("All items deleted.");
+});
 
 renderEditor(); renderPreview();
 </script>
