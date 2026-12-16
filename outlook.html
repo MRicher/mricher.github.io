@@ -45,6 +45,10 @@
   .meta { display: flex; gap: .75rem; align-items: flex-end; margin-top: .75rem; flex-wrap: wrap; }
   .meta label { display: flex; flex-direction: column; font-size: .9rem; gap: 2px; }
   .meta input { padding: .4rem; font: inherit; }
+  .grp { margin: .75rem 0 1rem; }
+  .grp > h3 { font-size: 1.05rem; margin: 0 0 .35rem; }
+  .subgrp { margin: .5rem 0 .75rem .5rem; padding-left: .75rem; border-left: 3px solid #ddd; }
+  .subgrp > h4 { font-size: .98rem; margin: 0 0 .35rem; }
 </style>
 </head>
 <body>
@@ -58,7 +62,7 @@
   <button id="bannerRemove">Remove banner</button>
 </div>
 <p class="hint">Banner size: 1200 × 300 px, JPEG at 80% quality, 72 PPI.</p>
-<p>Add items inside each section. <b>Drag</b> an item by its ⠿ handle to reorder it, or to move it to another section (the Up and Down buttons do the same from the keyboard). Items print in the order shown. Commissioner’s spotlight and Your workplace only print when they have at least one item, and they can use subheadings (h3). The other four sections are pre-written and always print.</p>
+<p><b>Drag</b> an item by its ⠿ handle to reorder it, or to move it to another heading (the Up and Down buttons do the same from the keyboard). Items print in the order shown. Commissioner’s spotlight and Your workplace are split into headings (Across the RCMP has a second level). Add items under the heading they belong to. A heading only prints when it has at least one item. The other four sections are pre-written and always print.</p>
 
 <div id="items"></div>
 
@@ -81,8 +85,29 @@ const KEY = "newsItemsV3";
 const today = () => new Date().toISOString().slice(0,10);
 
 const SECTIONS = [
-  { id: "spotlight", en: "Commissioner’s spotlight", fr: "Le coup de projecteur du commissaire", sub: true },
-  { id: "workplace", en: "Your workplace", fr: "Votre milieu de travail", sub: true },
+  { id: "spotlight", en: "Commissioner’s spotlight", fr: "Le coup de projecteur du commissaire",
+    groups: [
+      { id: "recruitment", en: "Recruitment", fr: "Recrutement" }
+    ] },
+  { id: "workplace", en: "Your workplace", fr: "Votre milieu de travail",
+    groups: [
+      { id: "across", en: "Across the RCMP", fr: "Partout à la GRC", groups: [
+        { id: "sdco", en: "Senior Deputy Commissioner’s office", fr: "Bureau du sous-commissaire principal" },
+        { id: "fp", en: "Federal Policing", fr: "Police fédérale" },
+        { id: "iptmp", en: "Indigenous, Provincial, Territorial and Municipal Policing", fr: "Services de police autochtones, provinciaux, territoriaux et municipaux" },
+        { id: "nss", en: "National Specialized Services", fr: "Services nationaux spécialisés" },
+        { id: "hr", en: "Human Resources", fr: "Ressources humaines" },
+        { id: "spt", en: "Strategic Policy and Transformation", fr: "Politiques stratégiques et transformation" },
+        { id: "cmc", en: "Corporate Management and Comptrollership", fr: "Gestion ministérielle et fonction de contrôleur" }
+      ] },
+      { id: "eodr", en: "EODR bulletin", fr: "" },
+      { id: "it", en: "IT maintenance", fr: "Maintenance des TI" },
+      { id: "wellbeing", en: "Employee well-being", fr: "Mieux-être des employés" },
+      { id: "recognition", en: "Feel-good stories and Employee recognition", fr: "Histoires inspirantes et reconnaissance des employés" },
+      { id: "training", en: "Training and development", fr: "Formation et perfectionnement" },
+      { id: "potw", en: "Picture of the week", fr: "Photo de la semaine" },
+      { id: "awareness", en: "Awareness days", fr: "Journées de sensibilisation" }
+    ] },
   { id: "divisions", en: "News from the Divisions and Regions", fr: "Nouvelles des divisions et des régions",
     fixed: {
       en: () => `Looking for news from your Division or Region? Visit the ${lnk(INFOWEB_EN, "What’s new in the Divisions")} page on the Infoweb.`,
@@ -98,7 +123,7 @@ const SECTIONS = [
       en: () => `We value your feedback. ${mailLnk("Send us your review", "10-4 Bulletin feedback")} of this edition of the 10-4 Bulletin so we can improve the next one.`,
       fr: () => `Vos commentaires comptent pour nous. ${mailLnk("Envoyez-nous votre évaluation", "Commentaires sur le Bulletin 10-4")} de cette édition du Bulletin 10-4 afin que nous puissions améliorer la prochaine.`
     } },
-  { id: "contact", en: "Get in touch", fr: "Pour nous joindre",
+  { id: "contact", en: "Get in Touch", fr: "Pour nous joindre",
     fixed: {
       en: () => `Have a question about the 10-4 Bulletin? Want to know how to submit an item, or why we do things a certain way? Contact the 10-4 team at ${emailText()}.`,
       fr: () => `Vous avez une question sur le Bulletin 10-4? Vous voulez savoir comment soumettre un article, ou pourquoi nous procédons d’une certaine façon? Communiquez avec l’équipe du 10-4 à ${emailText()}.`
@@ -115,14 +140,32 @@ const mailLnk = (text, subject) => CONTACT_EMAIL
   ? lnk("mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(subject), text)
   : text;
 
-const blank = (section) => ({ section: section || SECTIONS[0].id, subEn: "", subFr: "",
+/* An item lives in a "slot": section > heading (sub) > optional second-level heading (sector). */
+const blank = () => ({ section: SECTIONS[0].id, sub: "", sector: "",
   headlineEn: "", headlineFr: "", urlEn: "", urlFr: "",
   summaryEn: "", summaryFr: "", date: today() });
+const sameSlot = (it, slot) =>
+  it.section === slot.section && (it.sub || "") === slot.sub && (it.sector || "") === slot.sector;
+const slotOfItem = it => ({ section: it.section, sub: it.sub || "", sector: it.sector || "" });
+const nameOf = (x, fr) => (fr && x.fr) ? x.fr : x.en;
+
+function firstSlot(sec) {
+  const g = sec.groups[0];
+  return g.groups ? { sub: g.id, sector: g.groups[0].id } : { sub: g.id, sector: "" };
+}
+function slotValid(it, sec) {
+  return sec.groups.some(g => g.id === it.sub &&
+    (g.groups ? g.groups.some(x => x.id === it.sector) : !it.sector));
+}
 
 let items = [];
 try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
 items = items.map(o => Object.assign(blank(), o));
-items.forEach(it => { if (!SECTIONS.some(s => s.id === it.section)) it.section = SECTIONS[0].id; });
+items = items.filter(it => { const sec = SECTIONS.find(x => x.id === it.section); return sec && !sec.fixed; });
+items.forEach(it => {
+  const sec = SECTIONS.find(x => x.id === it.section);
+  if (!slotValid(it, sec)) Object.assign(it, firstSlot(sec));
+});
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
@@ -144,17 +187,12 @@ const FIELD_DEFS = [
   ["summaryFr", "Résumé (français)", "textarea"]
 ];
 
-const SUB_DEFS = [
-  ["subEn", "Subheading (English, h3)", "input"],
-  ["subFr", "Sous-titre (français, h3)", "input"]
-];
-
 function refresh() { persist(); renderEditor(); renderPreview(); }
 
-/* Move an item: before/after a target item, or to the end of a section when target is null. */
-function moveItem(it, target, after, sectionId) {
+/* Move an item: before/after a target item, or to the end of a slot when target is null. */
+function moveItem(it, target, after, slot) {
   items.splice(items.indexOf(it), 1);
-  it.section = sectionId;
+  it.section = slot.section; it.sub = slot.sub; it.sector = slot.sector;
   if (target) {
     const idx = items.indexOf(target);
     items.splice(after ? idx + 1 : idx, 0, it);
@@ -165,7 +203,8 @@ function moveItem(it, target, after, sectionId) {
 }
 
 function nudge(it, dir) {
-  const peers = items.filter(x => x.section === it.section);
+  const slot = slotOfItem(it);
+  const peers = items.filter(x => sameSlot(x, slot));
   const pos = peers.indexOf(it) + dir;
   if (pos < 0 || pos >= peers.length) return;
   const target = peers[pos];
@@ -182,16 +221,16 @@ function clearDropMarks() {
   document.querySelectorAll(".list.over").forEach(el => el.classList.remove("over"));
 }
 
-function buildItem(it, sec, i) {
+function buildItem(it, i) {
   const d = document.createElement("details");
   d.className = "item";
   d.open = openItems.has(it);
-  const fields = (sec.sub ? FIELD_DEFS.concat(SUB_DEFS) : FIELD_DEFS).map(([f, label, tag]) =>
+  const fields = FIELD_DEFS.map(([f, label, tag]) =>
     tag === "textarea"
       ? `<label>${label}<textarea data-f="${f}">${esc(it[f])}</textarea></label>`
       : `<label>${label}<input data-f="${f}" value="${esc(it[f])}"></label>`).join("");
   d.innerHTML =
-    `<summary><span class="handle" title="Drag to reorder or move to another section" aria-hidden="true">⠿</span><span class="title"></span></summary>
+    `<summary><span class="handle" title="Drag to reorder or move to another heading" aria-hidden="true">⠿</span><span class="title"></span></summary>
      <div class="body">
        <div class="grid">${fields}</div>
        <p class="hint">Summary allows: &lt;strong&gt;, &lt;em&gt;, &lt;ul&gt;, &lt;ol&gt;, &lt;li&gt; and &lt;a href="https://..."&gt;. Anything else is removed.</p>
@@ -250,10 +289,50 @@ function buildItem(it, sec, i) {
     const after = e.clientY > r.top + r.height / 2;
     const moving = dragged;
     clearDropMarks();
-    moveItem(moving, it, after, sec.id);
+    moveItem(moving, it, after, slotOfItem(it));
   });
   detailsOf.set(it, d);
   return d;
+}
+
+function buildSlot(slot) {
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="list"></div><div class="bar"><button type="button" data-add>+ Add item</button></div>`;
+  const list = box.querySelector(".list");
+  const inSlot = items.filter(it => sameSlot(it, slot));
+  if (!inSlot.length) {
+    const p = document.createElement("p");
+    p.className = "hint empty";
+    p.textContent = "No items yet. This heading will not print until you add one.";
+    list.appendChild(p);
+  }
+  inSlot.forEach((it, i) => list.appendChild(buildItem(it, i)));
+
+  list.addEventListener("dragover", e => {
+    if (!dragged) return;
+    e.preventDefault();
+    clearDropMarks();
+    list.classList.add("over");
+  });
+  list.addEventListener("dragleave", e => {
+    if (!list.contains(e.relatedTarget)) list.classList.remove("over");
+  });
+  list.addEventListener("drop", e => {
+    if (!dragged) return;
+    e.preventDefault();
+    const moving = dragged;
+    clearDropMarks();
+    moveItem(moving, null, false, slot);
+  });
+
+  box.querySelector("[data-add]").addEventListener("click", () => {
+    const item = Object.assign(blank(), slot);
+    items.push(item); openItems.add(item);
+    refresh();
+    const d = detailsOf.get(item);
+    if (d) { d.scrollIntoView({ block: "nearest" }); d.querySelector("input").focus(); }
+  });
+  return box;
 }
 
 function renderEditor() {
@@ -271,41 +350,29 @@ function renderEditor() {
       host.appendChild(wrap);
       return;
     }
-    wrap.innerHTML = `<h2></h2><div class="list"></div><div class="bar"><button type="button" data-add>+ Add item</button></div>`;
-    wrap.querySelector("h2").textContent = sec.en;
-    const list = wrap.querySelector(".list");
-    const inSec = items.filter(it => it.section === sec.id);
-    if (!inSec.length) {
-      const p = document.createElement("p");
-      p.className = "hint empty";
-      p.textContent = "No items yet. This section will not print until you add one.";
-      list.appendChild(p);
-    }
-    inSec.forEach((it, i) => list.appendChild(buildItem(it, sec, i)));
-
-    list.addEventListener("dragover", e => {
-      if (!dragged) return;
-      e.preventDefault();
-      clearDropMarks();
-      list.classList.add("over");
-    });
-    list.addEventListener("dragleave", e => {
-      if (!list.contains(e.relatedTarget)) list.classList.remove("over");
-    });
-    list.addEventListener("drop", e => {
-      if (!dragged) return;
-      e.preventDefault();
-      const moving = dragged;
-      clearDropMarks();
-      moveItem(moving, null, false, sec.id);
-    });
-
-    wrap.querySelector("[data-add]").addEventListener("click", () => {
-      const item = blank(sec.id);
-      items.push(item); openItems.add(item);
-      refresh();
-      const d = detailsOf.get(item);
-      if (d) { d.scrollIntoView({ block: "nearest" }); d.querySelector("input").focus(); }
+    const h2 = document.createElement("h2");
+    h2.textContent = sec.en;
+    wrap.appendChild(h2);
+    sec.groups.forEach(g => {
+      const gb = document.createElement("div");
+      gb.className = "grp";
+      const h3 = document.createElement("h3");
+      h3.textContent = g.en;
+      gb.appendChild(h3);
+      if (g.groups) {
+        g.groups.forEach(x => {
+          const sb = document.createElement("div");
+          sb.className = "subgrp";
+          const h4 = document.createElement("h4");
+          h4.textContent = x.en;
+          sb.appendChild(h4);
+          sb.appendChild(buildSlot({ section: sec.id, sub: g.id, sector: x.id }));
+          gb.appendChild(sb);
+        });
+      } else {
+        gb.appendChild(buildSlot({ section: sec.id, sub: g.id, sector: "" }));
+      }
+      wrap.appendChild(gb);
     });
     host.appendChild(wrap);
   });
@@ -408,7 +475,7 @@ function itemHtml(it, lang, locale, last, level) {
   const cleaned = summary ? sanitizeSummary(summary, fr) : "";
   const sum = cleaned ? `<div style="margin:8px 0 0 0;${BASE}">${cleaned}</div>` : "";
   return `<div style="margin:0 0 20px 0;padding:0 0 ${last ? 0 : 20}px 0;${last ? "" : ITEM_DIVIDER}">` +
-    `<h${level} style="margin:0 0 4px 0;${FONT}font-size:${level === 3 ? 20 : 18}px;line-height:1.4;color:#1a1a1a;">${h}</h${level}>` +
+    `<h${level} style="margin:0 0 4px 0;${FONT}font-size:18px;line-height:1.4;color:#1a1a1a;">${h}</h${level}>` +
     `<p style="margin:0;${BASE}">${fmtDate(it.date, locale)}</p>` +
     sum + `</div>`;
 }
@@ -422,24 +489,22 @@ function rowsHtml(lang, locale, emptyText) {
         `<h2 style="margin:0 0 12px 0;padding:0 0 4px 0;${FONT}font-size:24px;line-height:1.3;color:#1a1a1a;border-bottom:2px solid #1a1a1a;">${esc(sec[fr ? "fr" : "en"])}</h2>` +
         `<p style="margin:0;${BASE}">${sec.fixed[fr ? "fr" : "en"]()}</p></div>`;
     }
-    const inSec = all.filter(it => it.section === sec.id);
-    if (!inSec.length) return "";
+    const H3 = `margin:0 0 12px 0;${FONT}font-size:22px;line-height:1.3;color:#1a1a1a;`;
+    const H4 = `margin:0 0 10px 0;${FONT}font-size:20px;line-height:1.3;color:#1a1a1a;`;
     let body = "";
-    if (sec.sub) {
-      const groups = [];
-      inSec.forEach(it => {
-        const key = String(it["sub" + lang] || "").trim();
-        let g = groups.find(x => x.key === key);
-        if (!g) { g = { key, list: [] }; groups.push(g); }
-        g.list.push(it);
-      });
-      body = groups.map(g =>
-        (g.key ? `<h3 style="margin:0 0 12px 0;${FONT}font-size:22px;line-height:1.3;color:#1a1a1a;">${esc(fr ? frTypo(g.key) : g.key)}</h3>` : "") +
-        g.list.map((it, i) => itemHtml(it, lang, locale, i === g.list.length - 1, g.key ? 4 : 3)).join("")
-      ).join("");
-    } else {
-      body = inSec.map((it, i) => itemHtml(it, lang, locale, i === inSec.length - 1, 3)).join("");
-    }
+    sec.groups.forEach(g => {
+      const slots = g.groups
+        ? g.groups.map(x => ({ slot: { section: sec.id, sub: g.id, sector: x.id }, x }))
+        : [{ slot: { section: sec.id, sub: g.id, sector: "" }, x: null }];
+      const parts = slots.map(({ slot, x }) => {
+        const list = all.filter(it => sameSlot(it, slot));
+        if (!list.length) return "";
+        return (x ? `<h4 style="${H4}">${esc(nameOf(x, fr))}</h4>` : "") +
+          list.map((it, i) => itemHtml(it, lang, locale, i === list.length - 1, x ? 5 : 4)).join("");
+      }).join("");
+      if (parts) body += `<h3 style="${H3}">${esc(nameOf(g, fr))}</h3>` + parts;
+    });
+    if (!body) return "";
     return `<div${fr ? ` lang="${LANG_FR}"` : ""} style="margin:0 0 24px 0;">` +
       `<h2 style="margin:0 0 12px 0;padding:0 0 4px 0;${FONT}font-size:24px;line-height:1.3;color:#1a1a1a;border-bottom:2px solid #1a1a1a;">${esc(sec[fr ? "fr" : "en"])}</h2>` +
       body + `</div>`;
@@ -471,6 +536,14 @@ const AMBIGUOUS_LINKS = /^(click here|here|read more|more|continue|learn more|cl
 
 function checkIssues() {
   const out = [];
+  SECTIONS.forEach(sec => (sec.groups || []).forEach(g => {
+    if (!g.fr && items.some(it => it.section === sec.id && it.sub === g.id))
+      out.push(`French name missing for the heading \u201c${g.en}\u201d. The English name will print in the French section.`);
+    (g.groups || []).forEach(x => {
+      if (!x.fr && items.some(it => it.sub === g.id && it.sector === x.id))
+        out.push(`French name missing for the heading \u201c${x.en}\u201d. The English name will print in the French section.`);
+    });
+  }));
   if (!CONTACT_EMAIL) out.push("The 10-4 team email address is not set (CONTACT_EMAIL). Get in Touch and Tell us how we did need it.");
   const alt = $("bannerAlt").value.trim();
   if (banner && /^(image|photo|picture|graphic|illustration)\s+(of|de)\b/i.test(alt))
