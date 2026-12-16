@@ -62,7 +62,7 @@
   <button id="bannerRemove">Remove banner</button>
 </div>
 <p class="hint">Banner size: 1200 × 300 px, JPEG at 80% quality, 72 PPI.</p>
-<p><b>Drag</b> an item by its ⠿ handle to reorder it, or to move it to another heading (the Up and Down buttons do the same from the keyboard). Items print in the order shown. Commissioner’s spotlight and Your workplace are split into headings (Across the RCMP has a second level). Add items under the heading they belong to. A heading only prints when it has at least one item. The other four sections are pre-written and always print.</p>
+<p><b>Drag</b> an item by its ⠿ handle to reorder it, or to move it to another heading (the Up and Down buttons do the same from the keyboard). Items print in the order shown. Commissioner’s spotlight and Your workplace are split into headings (Across the RCMP has a second level). Commissioner’s spotlight also accepts items with no heading, which print first. Add items under the heading they belong to. A heading only prints when it has at least one item. The other four sections are pre-written and always print.</p>
 
 <div id="items"></div>
 
@@ -86,6 +86,7 @@ const today = () => new Date().toISOString().slice(0,10);
 
 const SECTIONS = [
   { id: "spotlight", en: "Commissioner’s spotlight", fr: "Le coup de projecteur du commissaire",
+    direct: true,
     groups: [
       { id: "recruitment", en: "Recruitment", fr: "Recrutement" }
     ] },
@@ -154,6 +155,7 @@ function firstSlot(sec) {
   return g.groups ? { sub: g.id, sector: g.groups[0].id } : { sub: g.id, sector: "" };
 }
 function slotValid(it, sec) {
+  if (sec.direct && !it.sub && !it.sector) return true;
   return sec.groups.some(g => g.id === it.sub &&
     (g.groups ? g.groups.some(x => x.id === it.sector) : !it.sector));
 }
@@ -353,6 +355,15 @@ function renderEditor() {
     const h2 = document.createElement("h2");
     h2.textContent = sec.en;
     wrap.appendChild(h2);
+    if (sec.direct) {
+      const db = document.createElement("div");
+      db.className = "grp";
+      const dh = document.createElement("h3");
+      dh.textContent = "Items with no heading";
+      db.appendChild(dh);
+      db.appendChild(buildSlot({ section: sec.id, sub: "", sector: "" }));
+      wrap.appendChild(db);
+    }
     sec.groups.forEach(g => {
       const gb = document.createElement("div");
       gb.className = "grp";
@@ -492,6 +503,10 @@ function rowsHtml(lang, locale, emptyText) {
     const H3 = `margin:0 0 12px 0;${FONT}font-size:22px;line-height:1.3;color:#1a1a1a;`;
     const H4 = `margin:0 0 10px 0;${FONT}font-size:20px;line-height:1.3;color:#1a1a1a;`;
     let body = "";
+    if (sec.direct) {
+      const direct = all.filter(it => sameSlot(it, { section: sec.id, sub: "", sector: "" }));
+      body += direct.map((it, i) => itemHtml(it, lang, locale, i === direct.length - 1, 3)).join("");
+    }
     sec.groups.forEach(g => {
       const slots = g.groups
         ? g.groups.map(x => ({ slot: { section: sec.id, sub: g.id, sector: x.id }, x }))
