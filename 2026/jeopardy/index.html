@@ -3,37 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Holiday Jeopardy</title>
+<title>Holiday Jeopardy!</title>
 <style>
-:root{--bg:#06103a;--fg:#fff;--card:#0d1f7a;--line:#4a6bff;--gold:#ffcc33;--tile:#1230b8;--red:#d62839;--green:#1f9d55;--muted:#aebcff;
+:root{--bg:#06231a;--card:#0e4733;--line:#d4af37;--red:#b00f2a;--red2:#7d0a1d;--green:#1b7f52;--gold:#ffd54a;--muted:#bfe3d0;--ok:#2e9e5b;--no:#d62839;
 padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
-.wrap{max-width:1100px;margin:0 auto;padding:14px}
-h1{margin:0;font-size:1.6rem;color:var(--gold);font-style:italic;letter-spacing:.02em}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 12px;border-radius:6px}
-button.p{background:var(--gold);color:#241a00;border-color:var(--gold);font-weight:700}
-button.ok{background:var(--green);border-color:var(--green)}button.no,button.d{background:var(--red);border-color:var(--red)}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
+.wrap{height:100%;display:flex;flex-direction:column;gap:8px;padding:8px 12px}
+.top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{margin:0;font-size:clamp(1.1rem,2.6vmin,1.8rem);color:var(--gold);font-weight:700;letter-spacing:.01em}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:#fff;padding:8px 12px;border-radius:6px}
+button.p{background:var(--gold);color:#2a1a00;border-color:var(--gold);font-weight:700}
+button.ok{background:var(--ok);border-color:var(--ok)}button.no,button.d{background:var(--no);border-color:var(--no)}
 button.on{outline:2px solid var(--gold)}button:disabled{opacity:.4;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:#05180f;color:#fff;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .muted{color:var(--muted);font-size:.9rem}
 .center{text-align:center;padding:36px 10px}.center .row{justify-content:center;margin-top:16px}
-.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:#000;padding:4px;border-radius:8px;margin-bottom:12px}
-.h{background:var(--tile);color:#fff;font-weight:700;text-align:center;padding:10px 4px;min-height:64px;display:flex;align-items:center;justify-content:center;font-size:clamp(.65rem,1.8vw,1rem);text-transform:uppercase;line-height:1.15}
-.c{background:var(--tile);color:var(--gold);font-weight:700;font-size:clamp(1rem,3.6vw,2.2rem);min-height:64px;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;padding:4px;text-shadow:2px 2px 0 #000}
-button.c:hover{background:#2a4de0}.c.u{background:#0a1650;cursor:default}.c.cur{outline:3px solid var(--gold);outline-offset:-3px}
-.clue{background:var(--tile);border:4px solid var(--gold);border-radius:10px;padding:20px;text-align:center;margin-bottom:12px}
-.clue .meta{color:var(--gold);font-weight:700}.clue .q{font-size:clamp(1.2rem,4vw,2.2rem);margin:14px 0;text-transform:uppercase;line-height:1.25}
-.clue .a{font-size:clamp(1.1rem,3.4vw,1.8rem);color:var(--gold);font-style:italic;min-height:2rem}
-.pl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.sc{font-weight:700;color:var(--gold)}.sc.neg{color:#ff8a8a}
-.buzz{font-size:1.6rem;padding:18px 40px;width:100%}
+#home{flex:none}
+#player{flex:1;min-height:0}
+#admin:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#adminDyn{flex:1;min-height:0}
 #login:not([hidden]){display:grid;gap:8px;max-width:420px}
-@media(min-width:1000px){.adm-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:14px;align-items:start}}
+.pgrid,.agrid{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,26vw,400px);gap:10px}
+.stage{position:relative;min-height:0}
+.grid{height:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,.75fr) repeat(5,minmax(0,1fr));gap:4px;background:#021109;padding:4px;border-radius:10px;border:3px solid var(--line)}
+.h{background:var(--green);color:#fff;font-weight:700;text-align:center;padding:4px;display:flex;align-items:center;justify-content:center;font-size:clamp(.6rem,1.7vw,1.15rem);text-transform:uppercase;line-height:1.15;overflow:hidden;overflow-wrap:anywhere}
+.c{background:var(--red);color:var(--gold);font-weight:700;font-size:clamp(1rem,5vmin,3.4rem);display:flex;align-items:center;justify-content:center;border:0;border-radius:0;padding:2px;text-shadow:2px 2px 0 #000;min-height:0}
+button.c:hover{background:#d11a38}.c.u{background:#0a2a1d}.c.cur{outline:3px solid #fff;outline-offset:-3px}
+.clue{position:absolute;inset:0;z-index:2;background:linear-gradient(160deg,var(--red),var(--red2));border:4px solid var(--gold);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;padding:4%;text-align:center;overflow:auto}
+.clue .meta{color:var(--gold);font-weight:700;font-size:clamp(.9rem,2.4vmin,1.5rem)}
+.clue .q{font-size:clamp(1.2rem,4.4vmin,3.2rem);text-transform:uppercase;line-height:1.25;font-weight:700}
+.clue .a{font-size:clamp(1.1rem,3.8vmin,2.6rem);color:var(--gold);font-weight:700;min-height:1.3em}
+.clue .a.ho{color:#fff;opacity:.75}
+.clue .tag{font-size:.85rem;opacity:.8}
+.side{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.side>.card{flex:none}
+.pl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(212,175,55,.4);flex-wrap:wrap}
+.sc{font-weight:700;color:var(--gold)}.sc.neg{color:#ff9a9a}
+.buzz{flex:none;height:72px;font-size:1.6rem;width:100%}
+.sb{flex:1 1 auto!important;min-height:90px;overflow:auto}
+.bz{min-height:56px;max-height:22vh;overflow:auto}
+.joinc{max-width:420px;margin:40px auto;display:grid;gap:10px}
+@media(max-width:800px){.pgrid,.agrid{grid-template-columns:1fr;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr)}.buzz{height:56px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -41,7 +57,7 @@ button.c:hover{background:#2a4de0}.c.u{background:#0a1650;cursor:default}.c.cur{
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1 id="title">Holiday Jeopardy</h1><div class="row" id="nav"></div></div>
+  <div class="top"><h1 id="title">❄ Holiday Jeopardy! ❄</h1><div class="muted" id="rd"></div></div>
   <div id="home" class="card center"></div>
   <div id="player" hidden></div>
   <div id="admin" hidden>
@@ -70,6 +86,8 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyC2ZDkjc4P7tKz4y9JixeSgEimP0ovy5_0",authDoma
 
 /* ---------- 2. QUESTIONS: [category, [clue, answer] x5 for $200..$1000] ---------- */
 const V=[200,400,600,800,1000];
+const vv=(r,i)=>V[i]*(r===2?2:1); // Round 2 (Double Jeopardy!) doubles every value
+const RN=r=>r===2?"Double Jeopardy!":"Jeopardy!";
 const CATS=[
 ["Holiday Movies",
 ["In Home Alone, the McCallister family accidentally leaves Kevin behind while rushing to catch a flight to this city.","What is Paris?"],
@@ -165,32 +183,32 @@ function boardHTML(adm){
   const cats=roundCats();let h=cats.map(c=>`<div class="h">${esc(c[0])}</div>`).join("");
   for(let i=0;i<5;i++)for(let c=0;c<6;c++){
     const id=S.r+"-"+c+"-"+i,cur=S.cur&&S.cur.id===id?" cur":"";
-    h+=S.used[id]?`<div class="c u"></div>`:adm?`<button class="c${cur}" data-c="${c}" data-i="${i}">${fmt(V[i])}</button>`:`<div class="c${cur}">${fmt(V[i])}</div>`;
+    h+=S.used[id]?`<div class="c u"></div>`:adm?`<button class="c${cur}" data-c="${c}" data-i="${i}">${fmt(vv(S.r,i))}</button>`:`<div class="c${cur}">${fmt(vv(S.r,i))}</div>`;
   }
-  return `<div class="grid" aria-label="Round ${S.r} board">${h}</div>`;
+  return `<div class="grid" aria-label="${RN(S.r)} board">${h}</div>`;
 }
-function clueHTML(){
+function clueHTML(adm){
   if(!S.cur)return "";
-  const k=CATS[(S.r-1)*6+S.cur.c],[q,a]=k[S.cur.i+1];
-  return `<div class="clue"><div class="meta">${esc(k[0])} for ${fmt(V[S.cur.i])}</div><div class="q">${esc(q)}</div><div class="a">${S.showA?esc(a):""}</div></div>`;
+  const k=CATS[(S.r-1)*6+S.cur.c],[q,a]=k[S.cur.i+1],pub=S.showA;
+  return `<div class="clue"><div class="meta">${esc(k[0])} for ${fmt(vv(S.r,S.cur.i))}</div><div class="q">${esc(q)}</div><div class="a${pub?"":" ho"}">${pub||adm?esc(a):""}</div>${adm&&!pub?`<div class="tag">Answer visible to host only</div>`:""}</div>`;
 }
-function boardLine(){return `<div class="muted" style="margin-bottom:6px">Round ${S.r} of 2</div>`;}
 function buzzers(){return P.filter(p=>S.cur&&p.buzzClue===S.cur.id).sort((a,b)=>(a.buzzAt?a.buzzAt.toMillis():9e15)-(b.buzzAt?b.buzzAt.toMillis():9e15));}
+function keepScroll(el,sel,html){const o=el.querySelector(sel),st=o?o.scrollTop:0;el.innerHTML=html;const n=el.querySelector(sel);if(n)n.scrollTop=st;}
 
 function renderPlayer(){
   const el=$("player");
   if(!S){el.innerHTML=note(status==="nodb"?"Live sync is unavailable. Check the Firebase config at the top of the script.":status==="wait"?"Waiting for the host to start the game…":"Connecting…");return;}
   if(!me){
-    el.innerHTML=`<div class="card" style="max-width:420px;margin:30px auto;display:grid;gap:10px"><b>Enter your name to join</b><input id="pname" maxlength="24" placeholder="Your name" aria-label="Your name"><button class="p" id="join">Join the game</button></div>`;
+    if($("pname"))return;
+    el.innerHTML=`<div class="card joinc"><b>Enter your name to join</b><input id="pname" maxlength="24" placeholder="Your name" aria-label="Your name"><button class="p" id="join">Join the game</button></div>`;
     $("join").onclick=join;$("pname").onkeydown=e=>{if(e.key==="Enter")join()};return;
   }
   const mine=P.find(p=>p.id===me.id)||{score:0};
-  const clueId=S.cur&&S.cur.id,buzzed=mine.buzzClue&&clueId&&mine.buzzClue.startsWith(clueId);
-  el.innerHTML=`<div class="card row" style="justify-content:space-between"><b>${esc(me.name)}</b>${sc(mine.score||0)}</div>
-  ${boardLine()}${clueHTML()}
-  ${S.cur&&!S.showA?`<button class="buzz p" id="buzz" ${buzzed?"disabled":""}>${buzzed?"Buzzed in":"BUZZ"}</button><div style="height:12px"></div>`:""}
-  ${boardHTML(false)}
-  <div class="card"><b>Scoreboard</b>${sorted().map(p=>`<div class="pl"><span>${esc(p.name)}${p.id===me.id?" (you)":""}</span>${sc(p.score)}</div>`).join("")}</div>`;
+  const clueId=S.cur&&S.cur.id,buzzed=mine.buzzClue&&clueId&&mine.buzzClue.startsWith(clueId),open=S.cur&&!S.showA;
+  keepScroll(el,".sb",`<div class="pgrid"><div class="stage">${boardHTML(false)}${clueHTML(false)}</div>
+  <div class="side"><div class="card row" style="justify-content:space-between"><b>${esc(me.name)}</b>${sc(mine.score||0)}</div>
+  <button class="buzz p" id="buzz" ${open&&!buzzed?"":"disabled"}>${buzzed?"Buzzed in!":"BUZZ"}</button>
+  <div class="card sb"><b>Scoreboard</b>${sorted().map(p=>`<div class="pl"><span>${esc(p.name)}${p.id===me.id?" (you)":""}</span>${sc(p.score)}</div>`).join("")}</div></div></div>`);
   if($("buzz"))$("buzz").onclick=()=>pRef.doc(me.id).update({buzzClue:clueId,buzzAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(console.error);
 }
 function join(){
@@ -205,21 +223,21 @@ function renderAdmin(){
   if(status==="nodb"){el.innerHTML=note("Live sync is unavailable. Check the Firebase config at the top of the script.");return;}
   if(!canEdit){el.innerHTML=note("Host sign-in required to use the admin screen.");return;}
   if(!S){el.innerHTML=note("Connecting…");return;}
-  const cur=S.cur,val=cur?V[cur.i]:0,bz=buzzers();
-  let ctl="";
-  if(cur)ctl=`<div class="card"><div class="row"><button class="p" data-act="showA">${S.showA?"Hide answer":"Show answer"}</button><button data-act="close">Close clue (used)</button><button data-act="back">Back to board (keep)</button></div>
-   <div style="margin-top:10px"><b>Buzzed in</b>${bz.length?bz.map((p,k)=>`<div class="pl"><span>${k+1}. ${esc(p.name)}</span><span class="row"><button class="ok" data-act="ok" data-pid="${p.id}">+${fmt(val)}</button><button class="no" data-act="no" data-pid="${p.id}">−${fmt(val)}</button></span></div>`).join(""):`<div class="muted">Nobody yet.</div>`}</div></div>`;
-  el.innerHTML=`<div class="adm-grid"><div>${boardLine()}${clueHTML()}${ctl}${boardHTML(true)}</div><div>
+  if(document.activeElement&&document.activeElement.id==="adj")return;
+  const cur=S.cur,val=cur?vv(S.r,cur.i):0,bz=buzzers(),dis=cur?"":"disabled";
+  keepScroll(el,".side",`<div class="agrid"><div class="stage">${boardHTML(true)}${clueHTML(true)}</div><div class="side">
+  <div class="card"><div class="row"><button class="p" data-act="showA" ${dis}>${S.showA?"Hide answer from players":"Show answer to players"}</button></div>
+   <div class="row" style="margin-top:6px"><button data-act="close" ${dis}>Close clue (used)</button><button data-act="back" ${dis}>Back to board</button></div>
+   <div style="margin-top:8px"><b>Buzzed in</b><div class="bz">${!cur?`<div class="muted">Open a clue to start.</div>`:bz.length?bz.map((p,k)=>`<div class="pl"><span>${k+1}. ${esc(p.name)}</span><span class="row"><button class="ok" data-act="ok" data-pid="${p.id}">+${fmt(val)}</button><button class="no" data-act="no" data-pid="${p.id}">−${fmt(val)}</button></span></div>`).join(""):`<div class="muted">Nobody yet.</div>`}</div></div></div>
   <div class="card"><b>Players (${P.length})</b>
    <div class="row" style="margin:8px 0"><label class="muted" for="adj">Adjust by</label><input id="adj" type="number" min="0" step="100" value="${adj}" style="width:100px"></div>
    ${sorted().map(p=>`<div class="pl"><span>${esc(p.name)}</span><span class="row">${sc(p.score)}<button data-act="adj" data-pid="${p.id}" data-s="1" aria-label="Add to ${esc(p.name)}">＋</button><button data-act="adj" data-pid="${p.id}" data-s="-1" aria-label="Subtract from ${esc(p.name)}">−</button><button class="d" data-act="del" data-pid="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span></div>`).join("")||`<div class="muted">No players yet. Share the link and have them open “Players”.</div>`}</div>
-  <div class="card row"><button data-round="1" class="${S.r===1?"on":""}">Round 1</button><button data-round="2" class="${S.r===2?"on":""}">Round 2</button></div>
-  <div class="card row"><button data-act="rb">Reset board</button><button class="d" data-act="rs">Reset scores</button></div></div></div>`;
+  <div class="card row"><button data-round="1" class="${S.r===1?"on":""}">Jeopardy!</button><button data-round="2" class="${S.r===2?"on":""}">Double Jeopardy!</button><button data-act="rb">Reset board</button><button class="d" data-act="rs">Reset scores</button></div></div></div>`);
   $("adj").oninput=e=>{adj=Math.max(0,+e.target.value||0)};
 }
 
 function render(){
-  const v=view();$("home").hidden=v!=="home";$("player").hidden=v!=="player";$("admin").hidden=v!=="admin";
+  const v=view();$("rd").textContent=S&&v!=="home"?RN(S.r):"";$("home").hidden=v!=="home";$("player").hidden=v!=="player";$("admin").hidden=v!=="admin";
   if(v==="home")$("home").innerHTML=`<h2>Choose your screen</h2><div class="row"><button class="p" id="goA">Host (admin)</button><button id="goP">Players</button></div>`,
     $("goA").onclick=()=>location.hash="admin",$("goP").onclick=()=>location.hash="player";
   if(v==="player")renderPlayer();
@@ -228,7 +246,7 @@ function render(){
 
 $("adminDyn").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!S||!canEdit)return;const n=clone(),d=b.dataset;
-  const val=n.cur?V[n.cur.i]:0,pid=d.pid;
+  const val=n.cur?vv(n.r,n.cur.i):0,pid=d.pid;
   if(d.c!==undefined){n.cur={c:+d.c,i:+d.i,id:n.r+"-"+d.c+"-"+d.i};n.showA=false;}
   else if(d.round){n.r=+d.round;n.cur=null;n.showA=false;}
   else if(d.act==="showA")n.showA=!n.showA;
