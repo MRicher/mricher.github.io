@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Holiday Jeopardy!</title>
 <style>
-/* Contrast (WCAG AA): white on green #1b7f52 5.0:1, gold on red #b00f2a 5.0:1, white on #1e7a45 5.3:1, white on #d62839 5.0:1, gold/white on dark green >10:1 */
 :root{--bg:#06231a;--card:#0e4733;--line:#d4af37;--red:#b00f2a;--red2:#7d0a1d;--green:#1b7f52;--gold:#ffd54a;--muted:#c8e6d6;--ok:#1e7a45;--no:#d62839;
 padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 *{box-sizing:border-box}
@@ -54,12 +53,31 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 .bz{min-height:60px;max-height:22vh;overflow:auto;margin-top:6px}
 .joinc{max-width:420px;margin:40px auto;display:grid;gap:12px}
 @media(max-width:800px){.wrap{padding:10px 12px;gap:10px}.pgrid,.agrid{grid-template-columns:1fr;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);gap:12px}.buzz{height:54px}.grid{gap:5px;padding:6px}}
+#elf{position:fixed;z-index:6;display:none;width:clamp(64px,10vmin,110px);pointer-events:none;will-change:transform}
+#elf svg{display:block;width:100%;height:auto}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
+<div id="elf" aria-hidden="true"><svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 150Q8 116 60 116Q112 116 112 150Z" fill="#d01f2f"/>
+<circle cx="16" cy="132" r="9" fill="#fff" stroke="#d9d9d9"/><circle cx="104" cy="132" r="9" fill="#fff" stroke="#d9d9d9"/>
+<path d="M32 110L46 124L54 110L60 126L66 110L74 124L88 110Q60 102 32 110Z" fill="#fff" stroke="#e2e2e2"/>
+<circle cx="29" cy="80" r="6.5" fill="#f6c9a5"/><circle cx="91" cy="80" r="6.5" fill="#f6c9a5"/>
+<circle cx="60" cy="78" r="30" fill="#f9d3b4"/>
+<path d="M30 68Q38 46 60 48Q82 46 90 68Q78 58 60 60Q42 58 30 68Z" fill="#7a4a2b"/>
+<path d="M30 56Q34 30 60 2Q86 30 90 56Z" fill="#d01f2f"/>
+<path d="M27 54Q60 44 93 54L93 64Q60 54 27 64Z" fill="#fff" stroke="#e2e2e2"/>
+<ellipse cx="48" cy="80" rx="5.5" ry="6" fill="#fff"/><ellipse cx="72" cy="80" rx="5.5" ry="6" fill="#fff"/>
+<circle cx="48" cy="81" r="3.7" fill="#2d6fd1"/><circle cx="72" cy="81" r="3.7" fill="#2d6fd1"/>
+<circle cx="48" cy="81" r="1.8" fill="#111"/><circle cx="72" cy="81" r="1.8" fill="#111"/>
+<circle cx="49.2" cy="79.4" r="1" fill="#fff"/><circle cx="73.2" cy="79.4" r="1" fill="#fff"/>
+<circle cx="40" cy="92" r="5" fill="#f59a9a" opacity=".6"/><circle cx="80" cy="92" r="5" fill="#f59a9a" opacity=".6"/>
+<circle cx="60" cy="88" r="2" fill="#eeb08e"/>
+<path d="M52 97Q60 104 68 97" stroke="#9b3a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg></div>
 <div class="wrap">
   <div class="top"><h1 id="title">Holiday Jeopardy!</h1><div class="muted" id="rd"></div></div>
   <div id="home" class="card center"></div>
@@ -76,21 +94,10 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
   </div>
 </div>
 <script>
-/* ---------- 1. PASTE YOUR NEW FIREBASE CONFIG HERE ----------
-   Firestore rules to use (Firebase console > Firestore > Rules):
-   rules_version='2'; service cloud.firestore { match /databases/{db}/documents {
-     match /game/{d} { allow read: if true; allow write: if request.auth != null; }
-     match /players/{p} {
-       allow read: if true;
-       allow create: if request.resource.data.score == 0;
-       allow update: if request.auth != null || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['buzzClue','buzzAt']);
-       allow delete: if request.auth != null; } } }
-   Also: enable Authentication > Email/Password and add your host user. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyC2ZDkjc4P7tKz4y9JixeSgEimP0ovy5_0",authDomain:"holiday-jeopardy-ee678.firebaseapp.com",projectId:"holiday-jeopardy-ee678",storageBucket:"holiday-jeopardy-ee678.firebasestorage.app",messagingSenderId:"637768370594",appId:"1:637768370594:web:3c4de5bd702e796e7c0afb"};
 
-/* ---------- 2. QUESTIONS: [category, [clue, answer] x5 for $200..$1000] ---------- */
 const V=[200,400,600,800,1000];
-const vv=(r,i)=>V[i]*(r===2?2:1); // Round 2 (Double Jeopardy!) doubles every value
+const vv=(r,i)=>V[i]*(r===2?2:1);
 const RN=r=>r===2?"Double Jeopardy!":"Jeopardy!";
 const CATS=[
 ["Holiday Movies",
@@ -167,7 +174,6 @@ const CATS=[
 ["In 1898, this Canadian city introduced one of the earliest recorded electric Christmas light displays on a public Christmas tree.","What is Montréal?"]]
 ];
 
-/* ---------- 3. APP ---------- */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=n=>(n<0?"−":"")+"$"+Math.abs(n).toLocaleString("en-CA");
@@ -265,6 +271,23 @@ $("adminDyn").addEventListener("click",e=>{
   else return;
   save(n);
 });
+const ELF=$("elf");
+const SIDES=[{l:p=>p+"%",t:"100%",r:0},{l:p=>p+"%",t:"0%",r:180},{l:"0%",t:p=>p+"%",r:90},{l:"100%",t:p=>p+"%",r:-90}];
+const elfPose=(r,v)=>`translate(-50%,-50%) rotate(${r}deg) translateY(${(0.5-v)*100}%)`;
+function elfPeek(){
+  if(view()==="player"&&!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const sd=SIDES[Math.floor(Math.random()*4)],p=15+Math.random()*70;
+    ELF.style.transition="none";
+    ELF.style.left=typeof sd.l==="function"?sd.l(p):sd.l;
+    ELF.style.top=typeof sd.t==="function"?sd.t(p):sd.t;
+    ELF.style.transform=elfPose(sd.r,0);ELF.style.display="block";void ELF.offsetWidth;
+    ELF.style.transition="transform .8s cubic-bezier(.2,1.3,.4,1)";ELF.style.transform=elfPose(sd.r,.62);
+    setTimeout(()=>{ELF.style.transition="transform .6s ease-in";ELF.style.transform=elfPose(sd.r,0)},3200);
+    setTimeout(()=>{ELF.style.display="none"},4000);
+  }
+  setTimeout(elfPeek,12000+Math.random()*16000);
+}
+setTimeout(elfPeek,5000);
 addEventListener("hashchange",render);
 
 (async()=>{
