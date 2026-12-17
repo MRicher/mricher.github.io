@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Holiday Jeopardy</title>
+<style>
+:root{--bg:#06103a;--fg:#fff;--card:#0d1f7a;--line:#4a6bff;--gold:#ffcc33;--tile:#1230b8;--red:#d62839;--green:#1f9d55;--muted:#aebcff;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+h1{margin:0;font-size:1.6rem;color:var(--gold);font-style:italic;letter-spacing:.02em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 12px;border-radius:6px}
+button.p{background:var(--gold);color:#241a00;border-color:var(--gold);font-weight:700}
+button.ok{background:var(--green);border-color:var(--green)}button.no,button.d{background:var(--red);border-color:var(--red)}
+button.on{outline:2px solid var(--gold)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted);font-size:.9rem}
+.center{text-align:center;padding:36px 10px}.center .row{justify-content:center;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:#000;padding:4px;border-radius:8px;margin-bottom:12px}
+.h{background:var(--tile);color:#fff;font-weight:700;text-align:center;padding:10px 4px;min-height:64px;display:flex;align-items:center;justify-content:center;font-size:clamp(.65rem,1.8vw,1rem);text-transform:uppercase;line-height:1.15}
+.c{background:var(--tile);color:var(--gold);font-weight:700;font-size:clamp(1rem,3.6vw,2.2rem);min-height:64px;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;padding:4px;text-shadow:2px 2px 0 #000}
+button.c:hover{background:#2a4de0}.c.u{background:#0a1650;cursor:default}.c.cur{outline:3px solid var(--gold);outline-offset:-3px}
+.clue{background:var(--tile);border:4px solid var(--gold);border-radius:10px;padding:20px;text-align:center;margin-bottom:12px}
+.clue .meta{color:var(--gold);font-weight:700}.clue .q{font-size:clamp(1.2rem,4vw,2.2rem);margin:14px 0;text-transform:uppercase;line-height:1.25}
+.clue .a{font-size:clamp(1.1rem,3.4vw,1.8rem);color:var(--gold);font-style:italic;min-height:2rem}
+.pl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sc{font-weight:700;color:var(--gold)}.sc.neg{color:#ff8a8a}
+.buzz{font-size:1.6rem;padding:18px 40px;width:100%}
+#login:not([hidden]){display:grid;gap:8px;max-width:420px}
+@media(min-width:1000px){.adm-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:14px;align-items:start}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 id="title">Holiday Jeopardy</h1><div class="row" id="nav"></div></div>
+  <div id="home" class="card center"></div>
+  <div id="player" hidden></div>
+  <div id="admin" hidden>
+    <div id="login" class="card" hidden>
+      <b>Host sign-in</b>
+      <input id="lemail" type="email" autocomplete="username" placeholder="Email" aria-label="Email">
+      <input id="lpass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+      <div class="row"><button class="p" id="loginBtn">Sign in</button><span id="loginErr" style="color:#ff8a8a"></span></div>
+    </div>
+    <div class="row" style="margin-bottom:12px"><button id="logout" hidden>Sign out</button></div>
+    <div id="adminDyn"></div>
+  </div>
+</div>
+<script>
+/* ---------- 1. PASTE YOUR NEW FIREBASE CONFIG HERE ----------
+   Firestore rules to use (Firebase console > Firestore > Rules):
+   rules_version='2'; service cloud.firestore { match /databases/{db}/documents {
+     match /game/{d} { allow read: if true; allow write: if request.auth != null; }
+     match /players/{p} {
+       allow read: if true;
+       allow create: if request.resource.data.score == 0;
+       allow update: if request.auth != null || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['buzzClue','buzzAt']);
+       allow delete: if request.auth != null; } } }
+   Also: enable Authentication > Email/Password and add your host user. */
+const FIREBASE_CONFIG={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT",storageBucket:"YOUR_PROJECT.firebasestorage.app",messagingSenderId:"",appId:""};
+
+/* ---------- 2. QUESTIONS: [category, [clue, answer] x5 for $200..$1000] ---------- */
+const V=[200,400,600,800,1000];
+const CATS=[
+["Holiday Movies",
+["In Home Alone, the McCallister family accidentally leaves Kevin behind while rushing to catch a flight to this city.","What is Paris?"],
+["Buddy the Elf insists that the four main food groups are candy, candy canes, candy corns and this.","What is syrup?"],
+["This actor plays multiple characters, including the conductor and Santa Claus, in The Polar Express.","Who is Tom Hanks?"],
+["In Miracle on 34th Street, Kris Kringle is hired to play Santa Claus for this famous New York department store.","What is Macy’s?"],
+["In A Christmas Story, Ralphie’s father wins a major award in the shape of this body part.","What is a leg?"]],
+["Festive Songs & Carols",
+["In “The Twelve Days of Christmas,” this is the gift given on the fifth day.","What are five golden rings?"],
+["According to “Frosty the Snowman,” what is Frosty’s nose made of?","What is a button?"],
+["Though now synonymous with Christmas, this song was originally written in 1857 for Thanksgiving.","What is Jingle Bells?"],
+["What year was Mariah Carey’s “All I Want for Christmas Is You” released?","What is 1994?"],
+["Bing Crosby’s recording of this Irving Berlin song remains the best-selling physical single of all time.","What is “White Christmas”?"]],
+["Global Traditions",
+["In Japan, eating a holiday bucket meal from this American fast-food chain is a popular Christmas tradition.","What is KFC?"],
+["In which country did the tradition of decorating Christmas trees become popular?","What is Germany?"],
+["In Iceland, what are the 13 mischievous gift-giving figures who visit children before Christmas called?","Who are the Yule Lads?"],
+["In Spain, people eat twelve of these fruits at midnight on New Year’s Eve for good luck.","What are grapes?"],
+["In Austria and Bavaria, Saint Nicholas is accompanied by an anthropomorphic figure who punishes misbehaving children, whose name derives from the German word for “claw.”","Who is Krampus?"]],
+["Holiday Characters",
+["What is the name of the Grinch’s loyal dog?","Who is Max?"],
+["What is the name of the elf who wants to be a dentist in Rudolph the Red-Nosed Reindeer?","Who is Hermey?"],
+["What is the name of the villain who tries to take over Christmas in The Nightmare Before Christmas?","Who is Oogie Boogie?"],
+["In National Lampoon’s Christmas Vacation, what is the name of Clark Griswold’s neighbour who constantly clashes with him?","Who is Todd Chester?"],
+["In A Christmas Carol, what is the name of Ebenezer Scrooge’s deceased business partner?","Who is Jacob Marley?"]],
+["Winter Wonderland / Gifts & Toys",
+["What popular building toy is made up of colourful interlocking plastic bricks?","What is LEGO?"],
+["What virtual pet became a huge craze in the 1990s and required children to feed, clean and care for it?","What is a Tamagotchi?"],
+["What classic toy was originally invented by Ruth Handler and named after her daughter?","What is Barbie?"],
+["What popular 1990s toy consists of a small plastic doll hidden inside a compact that unfolds into a miniature playset?","What is Polly Pocket?"],
+["These soft-sculpted dolls created by Xavier Roberts came with “adoption papers” and sparked massive toy store riots in 1983.","What are Cabbage Patch Kids?"]],
+["True North, Cold and Free",
+["Like holiday lights in the sky, this colourful phenomenon is often visible across Canada’s North during winter.","What is the Aurora Borealis?"],
+["Before hopping into a sleigh, Santa might consider this winter vehicle commonly used for travel in northern communities.","What is a snowmobile?"],
+["This territory is home to Canada’s northernmost capital city.","What is the Northwest Territories?"],
+["If Santa was looking for Canada’s tallest mountain, he’d find it in this territory.","What is Yukon?"],
+["Like a holiday road trip without roads, many communities in this territory rely on air travel year-round because they aren’t connected to the national highway system.","What is Nunavut?"]],
+["Season’s Eatings",
+["Despite its name, this striped holiday treat was originally straight before manufacturers gave it a shepherd’s-crook shape.","What is a candy cane?"],
+["This spice, commonly found in gingerbread and mulled wine, comes from the bark of a tropical tree.","What is cinnamon?"],
+["Often confused with Christmas pudding, this dense fruit-filled dessert is traditionally soaked in spirits before serving.","What is fruitcake?"],
+["This traditional holiday beverage made with eggs, cream, sugar, and spices gets its name from an old English word meaning a strong ale.","What is eggnog?"],
+["A staple of many French-Canadian holiday celebrations, this savoury pie is traditionally filled with minced meat and spices.","What is tourtière?"]],
+["Word Nerds (CP Style)",
+["CP style would change “utilize” to this simpler word.","What is use?"],
+["CP style would change “5 percent” by replacing the word with this symbol.","What is %?"],
+["CP style would remove these marks from “R.C.M.P.”","What are periods?"],
+["CP style generally avoids this overused adjective in public-sector communications: “very successful,” “very important,” “very exciting.”","What is very?"],
+["In CP style, this title follows the same capitalization rule as “premier” and “mayor”: uppercase before a name, lowercase elsewhere.","What is prime minister?"]],
+["Mountie Mastermind",
+["Introduced in 1873, this distinctive attire was designed to set its wearers apart from their American counterparts.","What is Red Serge?"],
+["Established in 1885, this is the RCMP’s oldest division.","What is Depot Division?"],
+["This division is the RCMP’s smallest provincial division by population served.","What is L Division?"],
+["Before becoming Commissioner, Mike Duheme held this rank.","What is Deputy Commissioner?"],
+["Assistant Commissioner Macleod suggested this city’s name in 1875, using a Gaelic word meaning “clear, running water.”","What is Calgary?"]],
+["Crime & Consequence",
+["If a jury has this about someone’s guilt, they must find them not guilty.","What is reasonable doubt?"],
+["This rule generally prevents someone from being tried twice for the same crime after a final verdict.","What is double jeopardy?"],
+["Between 2011 and 2012, thieves stole approximately $18 million worth of this commodity from a warehouse, making it one of Canada’s most unusual large-scale thefts.","What is maple syrup?"],
+["This crime occurs when someone secretly takes money they’ve been trusted to manage, often from their employer.","What is embezzlement?"],
+["An employee secretly holds two full-time positions, collecting overlapping pay without fulfilling both sets of work obligations.","What is double dipping?"]],
+["Canadian Jingles & Slogans",
+["This Canadian retailer turned a question about mattress shopping into one of the country’s most recognizable advertising jingles.","What is Sleep Country Canada?"],
+["This hotel comparison website became famous for its TV commercials featuring a spokesperson with noticeably large teeth.","What is Trivago?"],
+["This now-defunct Canadian furniture chain was famous for its deep-voiced jingle followed by two unmistakable musical notes.","What is United Furniture Warehouse?"],
+["This Canadian jewellery retailer became known for its enthusiastic radio commercials ending with this one-word shout.","What is “WOO!”?"],
+["This Canadian travel agency made its website address unforgettable through repetitive television and radio jingles.","What is iTravel2000.com?"]],
+["Canadian Christmas",
+["Every year, thousands of Canadian children send letters to Santa Claus using this famous Canadian postal code.","What is H0H 0H0?"],
+["This Canadian singer released the bestselling holiday album Christmas in 2011, featuring classics such as “Holly Jolly Christmas.”","Who is Michael Bublé?"],
+["Although set in Indiana, the 1983 holiday film A Christmas Story was filmed primarily in this Canadian city.","What is Toronto?"],
+["This beloved Canadian comedy duo released a Christmas-themed version of “The Twelve Days of Christmas” in 1982, featuring gifts such as beer, back bacon and a toque.","Who are Bob and Doug McKenzie?"],
+["In 1898, this Canadian city introduced one of the earliest recorded electric Christmas light displays on a public Christmas tree.","What is Montréal?"]]
+];
+
+/* ---------- 3. APP ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>(n<0?"−":"")+"$"+Math.abs(n).toLocaleString("en-CA");
+const newState=()=>({r:1,used:{},cur:null,showA:false});
+let S=null,P=[],pLoaded=false,sRef=null,pRef=null,canEdit=false,status="conn",adj=200,me=null;
+try{me=JSON.parse(localStorage.getItem("jp_me"))}catch(e){}
+const view=()=>location.hash==="#admin"?"admin":location.hash==="#player"?"player":"home";
+const inc=n=>firebase.firestore.FieldValue.increment(n);
+const clone=()=>JSON.parse(JSON.stringify(S));
+function save(n){S=n;render();if(sRef)sRef.set({s:JSON.stringify(S)}).catch(console.error);}
+const note=t=>`<div class="card muted">${t}</div>`;
+const sc=n=>`<span class="sc ${n<0?"neg":""}">${fmt(n)}</span>`;
+const sorted=()=>P.slice().sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+const roundCats=()=>CATS.slice((S.r-1)*6,S.r*6);
+
+function boardHTML(adm){
+  const cats=roundCats();let h=cats.map(c=>`<div class="h">${esc(c[0])}</div>`).join("");
+  for(let i=0;i<5;i++)for(let c=0;c<6;c++){
+    const id=S.r+"-"+c+"-"+i,cur=S.cur&&S.cur.id===id?" cur":"";
+    h+=S.used[id]?`<div class="c u"></div>`:adm?`<button class="c${cur}" data-c="${c}" data-i="${i}">${fmt(V[i])}</button>`:`<div class="c${cur}">${fmt(V[i])}</div>`;
+  }
+  return `<div class="grid" aria-label="Round ${S.r} board">${h}</div>`;
+}
+function clueHTML(){
+  if(!S.cur)return "";
+  const k=CATS[(S.r-1)*6+S.cur.c],[q,a]=k[S.cur.i+1];
+  return `<div class="clue"><div class="meta">${esc(k[0])} for ${fmt(V[S.cur.i])}</div><div class="q">${esc(q)}</div><div class="a">${S.showA?esc(a):""}</div></div>`;
+}
+function boardLine(){return `<div class="muted" style="margin-bottom:6px">Round ${S.r} of 2</div>`;}
+function buzzers(){return P.filter(p=>S.cur&&p.buzzClue===S.cur.id).sort((a,b)=>(a.buzzAt?a.buzzAt.toMillis():9e15)-(b.buzzAt?b.buzzAt.toMillis():9e15));}
+
+function renderPlayer(){
+  const el=$("player");
+  if(!S){el.innerHTML=note(status==="nodb"?"Live sync is unavailable. Check the Firebase config at the top of the script.":status==="wait"?"Waiting for the host to start the game…":"Connecting…");return;}
+  if(me&&pLoaded&&!P.some(p=>p.id===me.id)){me=null;try{localStorage.removeItem("jp_me")}catch(e){}}
+  if(!me){
+    el.innerHTML=`<div class="card" style="max-width:420px;margin:30px auto;display:grid;gap:10px"><b>Enter your name to join</b><input id="pname" maxlength="24" placeholder="Your name" aria-label="Your name"><button class="p" id="join">Join the game</button></div>`;
+    $("join").onclick=join;$("pname").onkeydown=e=>{if(e.key==="Enter")join()};return;
+  }
+  const mine=P.find(p=>p.id===me.id)||{score:0};
+  const clueId=S.cur&&S.cur.id,buzzed=mine.buzzClue&&clueId&&mine.buzzClue.startsWith(clueId);
+  el.innerHTML=`<div class="card row" style="justify-content:space-between"><b>${esc(me.name)}</b>${sc(mine.score||0)}</div>
+  ${boardLine()}${clueHTML()}
+  ${S.cur&&!S.showA?`<button class="buzz p" id="buzz" ${buzzed?"disabled":""}>${buzzed?"Buzzed in":"BUZZ"}</button><div style="height:12px"></div>`:""}
+  ${boardHTML(false)}
+  <div class="card"><b>Scoreboard</b>${sorted().map(p=>`<div class="pl"><span>${esc(p.name)}${p.id===me.id?" (you)":""}</span>${sc(p.score)}</div>`).join("")}</div>`;
+  if($("buzz"))$("buzz").onclick=()=>pRef.doc(me.id).update({buzzClue:clueId,buzzAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(console.error);
+}
+function join(){
+  const name=$("pname").value.trim().slice(0,24);if(!name||!pRef)return;
+  const id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));
+  me={id,name};try{localStorage.setItem("jp_me",JSON.stringify(me))}catch(e){}
+  pRef.doc(id).set({name,score:0}).catch(console.error);renderPlayer();
+}
+
+function renderAdmin(){
+  const el=$("adminDyn");$("login").hidden=canEdit||status==="nodb";$("logout").hidden=!canEdit;
+  if(status==="nodb"){el.innerHTML=note("Live sync is unavailable. Check the Firebase config at the top of the script.");return;}
+  if(!canEdit){el.innerHTML=note("Host sign-in required to use the admin screen.");return;}
+  if(!S){el.innerHTML=note("Connecting…");return;}
+  const cur=S.cur,val=cur?V[cur.i]:0,bz=buzzers();
+  let ctl="";
+  if(cur)ctl=`<div class="card"><div class="row"><button class="p" data-act="showA">${S.showA?"Hide answer":"Show answer"}</button><button data-act="close">Close clue (used)</button><button data-act="back">Back to board (keep)</button></div>
+   <div style="margin-top:10px"><b>Buzzed in</b>${bz.length?bz.map((p,k)=>`<div class="pl"><span>${k+1}. ${esc(p.name)}</span><span class="row"><button class="ok" data-act="ok" data-pid="${p.id}">+${fmt(val)}</button><button class="no" data-act="no" data-pid="${p.id}">−${fmt(val)}</button></span></div>`).join(""):`<div class="muted">Nobody yet.</div>`}</div></div>`;
+  el.innerHTML=`<div class="adm-grid"><div>${boardLine()}${clueHTML()}${ctl}${boardHTML(true)}</div><div>
+  <div class="card"><b>Players (${P.length})</b>
+   <div class="row" style="margin:8px 0"><label class="muted" for="adj">Adjust by</label><input id="adj" type="number" min="0" step="100" value="${adj}" style="width:100px"></div>
+   ${sorted().map(p=>`<div class="pl"><span>${esc(p.name)}</span><span class="row">${sc(p.score)}<button data-act="adj" data-pid="${p.id}" data-s="1" aria-label="Add to ${esc(p.name)}">＋</button><button data-act="adj" data-pid="${p.id}" data-s="-1" aria-label="Subtract from ${esc(p.name)}">−</button><button class="d" data-act="del" data-pid="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span></div>`).join("")||`<div class="muted">No players yet. Share the link and have them open “Players”.</div>`}</div>
+  <div class="card row"><button data-round="1" class="${S.r===1?"on":""}">Round 1</button><button data-round="2" class="${S.r===2?"on":""}">Round 2</button></div>
+  <div class="card row"><button data-act="rb">Reset board</button><button class="d" data-act="rs">Reset scores</button></div></div></div>`;
+  $("adj").oninput=e=>{adj=Math.max(0,+e.target.value||0)};
+}
+
+function render(){
+  const v=view();$("home").hidden=v!=="home";$("player").hidden=v!=="player";$("admin").hidden=v!=="admin";
+  if(v==="home")$("home").innerHTML=`<h2>Choose your screen</h2><div class="row"><button class="p" id="goA">Host (admin)</button><button id="goP">Players</button></div>`,
+    $("goA").onclick=()=>location.hash="admin",$("goP").onclick=()=>location.hash="player";
+  if(v==="player")renderPlayer();
+  if(v==="admin")renderAdmin();
+}
+
+$("adminDyn").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||!S||!canEdit)return;const n=clone(),d=b.dataset;
+  const val=n.cur?V[n.cur.i]:0,pid=d.pid;
+  if(d.c!==undefined){n.cur={c:+d.c,i:+d.i,id:n.r+"-"+d.c+"-"+d.i};n.showA=false;}
+  else if(d.round){n.r=+d.round;n.cur=null;n.showA=false;}
+  else if(d.act==="showA")n.showA=!n.showA;
+  else if(d.act==="close"){n.used[n.cur.id]=1;n.cur=null;n.showA=false;}
+  else if(d.act==="back"){n.cur=null;n.showA=false;}
+  else if(d.act==="ok"){pRef.doc(pid).update({score:inc(val)});n.showA=true;}
+  else if(d.act==="no"){pRef.doc(pid).update({score:inc(-val),buzzClue:n.cur.id+"!"});}
+  else if(d.act==="adj"){pRef.doc(pid).update({score:inc(+d.s*adj)});return;}
+  else if(d.act==="del"){pRef.doc(pid).delete();return;}
+  else if(d.act==="rb"){if(!confirm("Reset the board?"))return;n.used={};n.cur=null;n.showA=false;}
+  else if(d.act==="rs"){if(!confirm("Reset all scores to $0?"))return;const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{score:0}));bt.commit();return;}
+  else return;
+  save(n);
+});
+addEventListener("hashchange",render);
+
+(async()=>{
+  render();
+  if(typeof firebase==="undefined"||FIREBASE_CONFIG.apiKey.startsWith("YOUR_")){status="nodb";render();return;}
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const auth=firebase.auth(),db=firebase.firestore();
+  sRef=db.collection("game").doc("state");pRef=db.collection("players");
+  auth.onAuthStateChanged(u=>{canEdit=!!u;if(canEdit&&!S&&status==="wait"){S=newState();sRef.set({s:JSON.stringify(S)}).catch(()=>{});}render();});
+  $("loginBtn").onclick=()=>{$("loginErr").textContent="";auth.signInWithEmailAndPassword($("lemail").value.trim(),$("lpass").value).catch(()=>{$("loginErr").textContent="Sign-in failed";});};
+  $("logout").onclick=()=>auth.signOut();
+  const timer=setTimeout(()=>{if(!S){status="nodb";render();}},10000);
+  sRef.onSnapshot(s=>{clearTimeout(timer);
+    if(s.exists){try{const x=JSON.parse(s.data().s);if(x&&x.used)S=x;}catch(e){}}
+    else if(canEdit){S=newState();sRef.set({s:JSON.stringify(S)}).catch(()=>{});}
+    else status="wait";
+    render();},()=>{clearTimeout(timer);status="nodb";render();});
+  pRef.onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,score:0,...d.data()}));pLoaded=true;render();});
+})();
+</script>
+</body>
+</html>
