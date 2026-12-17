@@ -180,7 +180,6 @@ function buzzers(){return P.filter(p=>S.cur&&p.buzzClue===S.cur.id).sort((a,b)=>
 function renderPlayer(){
   const el=$("player");
   if(!S){el.innerHTML=note(status==="nodb"?"Live sync is unavailable. Check the Firebase config at the top of the script.":status==="wait"?"Waiting for the host to start the game…":"Connecting…");return;}
-  if(me&&pLoaded&&!P.some(p=>p.id===me.id)){me=null;try{localStorage.removeItem("jp_me")}catch(e){}}
   if(!me){
     el.innerHTML=`<div class="card" style="max-width:420px;margin:30px auto;display:grid;gap:10px"><b>Enter your name to join</b><input id="pname" maxlength="24" placeholder="Your name" aria-label="Your name"><button class="p" id="join">Join the game</button></div>`;
     $("join").onclick=join;$("pname").onkeydown=e=>{if(e.key==="Enter")join()};return;
@@ -261,7 +260,12 @@ addEventListener("hashchange",render);
     else if(canEdit){S=newState();sRef.set({s:JSON.stringify(S)}).catch(()=>{});}
     else status="wait";
     render();},()=>{clearTimeout(timer);status="nodb";render();});
-  pRef.onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,score:0,...d.data()}));pLoaded=true;render();});
+  let seenMe=false;
+  pRef.onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,score:0,...d.data()}));
+    if(me){const f=P.some(p=>p.id===me.id);
+      if(f)seenMe=true;
+      else if(seenMe||!pLoaded){me=null;seenMe=false;try{localStorage.removeItem("jp_me")}catch(e){}}}
+    pLoaded=true;render();});
 })();
 </script>
 </body>
