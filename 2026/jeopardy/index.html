@@ -5,51 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Holiday Jeopardy!</title>
 <style>
-:root{--bg:#06231a;--card:#0e4733;--line:#d4af37;--red:#b00f2a;--red2:#7d0a1d;--green:#1b7f52;--gold:#ffd54a;--muted:#bfe3d0;--ok:#2e9e5b;--no:#d62839;
+/* Contrast (WCAG AA): white on green #1b7f52 5.0:1, gold on red #b00f2a 5.0:1, white on #1e7a45 5.3:1, white on #d62839 5.0:1, gold/white on dark green >10:1 */
+:root{--bg:#06231a;--card:#0e4733;--line:#d4af37;--red:#b00f2a;--red2:#7d0a1d;--green:#1b7f52;--gold:#ffd54a;--muted:#c8e6d6;--ok:#1e7a45;--no:#d62839;
 padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
-.wrap{height:100%;display:flex;flex-direction:column;gap:8px;padding:8px 12px}
-.top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{margin:0;font-size:clamp(1.1rem,2.6vmin,1.8rem);color:var(--gold);font-weight:700;letter-spacing:.01em}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:#fff;padding:8px 12px;border-radius:6px}
+body{background:var(--bg);color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden;line-height:1.4}
+.wrap{height:100%;display:flex;flex-direction:column;gap:14px;padding:16px 22px}
+.top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:clamp(1.1rem,2.2vmin,1.5rem);color:var(--gold);font-weight:700;letter-spacing:.01em}
+button{font:inherit;font-size:.95rem;cursor:pointer;border:1px solid var(--line);background:var(--card);color:#fff;padding:10px 14px;border-radius:6px}
 button.p{background:var(--gold);color:#2a1a00;border-color:var(--gold);font-weight:700}
 button.ok{background:var(--ok);border-color:var(--ok)}button.no,button.d{background:var(--no);border-color:var(--no)}
-button.on{outline:2px solid var(--gold)}button:disabled{opacity:.4;cursor:default}
+button.on{outline:2px solid var(--gold);outline-offset:1px}button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:#05180f;color:#fff;width:100%}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:#05180f;color:#fff;width:100%}
+::placeholder{color:#c8d8cf;opacity:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .muted{color:var(--muted);font-size:.9rem}
 .center{text-align:center;padding:36px 10px}.center .row{justify-content:center;margin-top:16px}
 #home{flex:none}
 #player{flex:1;min-height:0}
-#admin:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#admin:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 #adminDyn{flex:1;min-height:0}
-#login:not([hidden]){display:grid;gap:8px;max-width:420px}
-.pgrid,.agrid{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,26vw,400px);gap:10px}
+#login:not([hidden]){display:grid;gap:10px;max-width:420px}
+.pgrid,.agrid{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,24vw,360px);gap:18px}
 .stage{position:relative;min-height:0}
-.grid{height:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,.75fr) repeat(5,minmax(0,1fr));gap:4px;background:#021109;padding:4px;border-radius:10px;border:3px solid var(--line)}
-.h{background:var(--green);color:#fff;font-weight:700;text-align:center;padding:4px;display:flex;align-items:center;justify-content:center;font-size:clamp(.6rem,1.7vw,1.15rem);text-transform:uppercase;line-height:1.15;overflow:hidden;overflow-wrap:anywhere}
-.c{background:var(--red);color:var(--gold);font-weight:700;font-size:clamp(1rem,5vmin,3.4rem);display:flex;align-items:center;justify-content:center;border:0;border-radius:0;padding:2px;text-shadow:2px 2px 0 #000;min-height:0}
-button.c:hover{background:#d11a38}.c.u{background:#0a2a1d}.c.cur{outline:3px solid #fff;outline-offset:-3px}
-.clue{position:absolute;inset:0;z-index:2;background:linear-gradient(160deg,var(--red),var(--red2));border:4px solid var(--gold);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;padding:4%;text-align:center;overflow:auto}
-.clue .meta{color:var(--gold);font-weight:700;font-size:clamp(.9rem,2.4vmin,1.5rem)}
-.clue .q{font-size:clamp(1.2rem,4.4vmin,3.2rem);text-transform:uppercase;line-height:1.25;font-weight:700}
-.clue .a{font-size:clamp(1.1rem,3.8vmin,2.6rem);color:var(--gold);font-weight:700;min-height:1.3em}
-.clue .a.ho{color:#fff;opacity:.75}
-.clue .tag{font-size:.85rem;opacity:.8}
-.side{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.grid{height:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,.7fr) repeat(5,minmax(0,1fr));gap:8px;background:#021109;padding:10px;border-radius:12px;border:2px solid var(--line)}
+.h{background:var(--green);color:#fff;font-weight:700;text-align:center;padding:8px;display:flex;align-items:center;justify-content:center;font-size:clamp(.65rem,1.25vw,.95rem);text-transform:uppercase;letter-spacing:.03em;line-height:1.25;overflow:hidden;overflow-wrap:anywhere;border-radius:4px}
+.c{background:var(--red);color:var(--gold);font-weight:700;font-size:clamp(.95rem,3.2vmin,2.2rem);display:flex;align-items:center;justify-content:center;border:0;border-radius:4px;padding:2px;min-height:0}
+button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px solid #fff;outline-offset:-3px}
+.clue{position:absolute;inset:0;z-index:2;background:linear-gradient(160deg,var(--red),var(--red2));border:2px solid var(--gold);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5vmin;padding:6%;text-align:center;overflow:auto}
+.clue>*{max-width:46ch}
+.clue .meta{color:var(--gold);font-weight:700;font-size:clamp(.85rem,1.9vmin,1.2rem)}
+.clue .q{font-size:clamp(1.1rem,3vmin,2.1rem);line-height:1.45;font-weight:700}
+.clue .a{font-size:clamp(1rem,2.6vmin,1.7rem);color:var(--gold);font-weight:700;min-height:1.4em}
+.clue .a.ho{color:#fff}
+.clue .tag{font-size:.85rem;color:#fff}
+.side{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-right:2px}
 .side>.card{flex:none}
-.pl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(212,175,55,.4);flex-wrap:wrap}
-.sc{font-weight:700;color:var(--gold)}.sc.neg{color:#ff9a9a}
-.buzz{flex:none;height:72px;font-size:1.6rem;width:100%}
-.sb{flex:1 1 auto!important;min-height:90px;overflow:auto}
-.bz{min-height:56px;max-height:22vh;overflow:auto}
-.joinc{max-width:420px;margin:40px auto;display:grid;gap:10px}
-@media(max-width:800px){.pgrid,.agrid{grid-template-columns:1fr;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr)}.buzz{height:56px}}
+.pl{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(212,175,55,.45);flex-wrap:wrap}
+.pl:last-child{border-bottom:0}
+.sc{font-weight:700;color:var(--gold)}.sc.neg{color:#ffb3b3}
+.buzz{flex:none;height:64px;font-size:1.3rem;width:100%}
+.sb{flex:1 1 auto!important;min-height:100px;overflow:auto}
+.bz{min-height:60px;max-height:22vh;overflow:auto;margin-top:6px}
+.joinc{max-width:420px;margin:40px auto;display:grid;gap:12px}
+@media(max-width:800px){.wrap{padding:10px 12px;gap:10px}.pgrid,.agrid{grid-template-columns:1fr;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);gap:12px}.buzz{height:54px}.grid{gap:5px;padding:6px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -57,7 +61,7 @@ button.c:hover{background:#d11a38}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1 id="title">❄ Holiday Jeopardy! ❄</h1><div class="muted" id="rd"></div></div>
+  <div class="top"><h1 id="title">Holiday Jeopardy!</h1><div class="muted" id="rd"></div></div>
   <div id="home" class="card center"></div>
   <div id="player" hidden></div>
   <div id="admin" hidden>
