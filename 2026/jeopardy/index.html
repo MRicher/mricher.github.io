@@ -71,6 +71,13 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 .wr .rk{min-width:3em;font-weight:800}
 .wr.top{background:var(--gold);color:#2a1a00;font-size:1.25em;font-weight:800}
 .wr.top .sc{color:#2a1a00}
+#splat{position:fixed;inset:0;z-index:7;pointer-events:none;display:none;overflow:hidden}
+#splat.on{display:block}
+#splat.out{opacity:0;transition:opacity .5s}
+#splat .b{position:absolute;background:radial-gradient(circle at 40% 35%,#fff 0,#eaf6ff 55%,#bfe0f5 100%);border-radius:48% 52% 45% 55%/55% 45% 52% 48%;box-shadow:0 0 0 3px rgba(255,255,255,.6),0 4px 14px rgba(0,0,0,.35);transform:scale(0);animation:spl .25s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes spl{to{transform:scale(1)}}
+#splat .msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#0b3a5c;font-weight:800;font-size:clamp(1.2rem,4vmin,2.4rem);padding:14px 26px;border-radius:12px;text-align:center;border:3px solid #7cc4ee}
+#splat .msg small{display:block;font-size:.5em;font-weight:700;margin-top:4px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -95,6 +102,7 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 <path d="M52 97Q60 104 68 97" stroke="#9b3a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
 <g id="sg" style="display:none"><rect x="-30" y="108" width="180" height="62" rx="5" fill="#fff8e1" stroke="#8b5a2b" stroke-width="3"/><text x="60" y="134" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="16" fill="#7d0a1d"><tspan id="sg1" x="60"></tspan><tspan id="sg2" x="60" dy="22"></tspan></text><circle cx="-30" cy="139" r="9" fill="#fff" stroke="#d9d9d9"/><circle cx="150" cy="139" r="9" fill="#fff" stroke="#d9d9d9"/></g>
 </svg></div>
+<div id="splat" role="status"></div>
 <div class="wrap">
   <div class="top"><h1 id="title">Holiday Jeopardy!</h1></div>
   <div id="home" class="card center"></div>
@@ -263,7 +271,7 @@ function renderPlayer(){
     $("join").onclick=join;$("pname").onkeydown=e=>{if(e.key==="Enter")join()};return;
   }
   const mine=P.find(p=>p.id===me.id)||{score:0};
-  const clueId=S.cur&&S.cur.id,buzzed=mine.buzzClue&&clueId&&mine.buzzClue.startsWith(clueId),dd=S.cur&&S.cur.dd,myDD=dd&&S.cur.ddp===me.id&&!S.cur.ddShow,locked=myDD&&mine.wagerClue===clueId,open=S.cur&&!S.showA&&!dd,mx=Math.max(mine.score||0,vv(S.r,4));
+  const clueId=S.cur&&S.cur.id,buzzed=mine.buzzClue&&clueId&&mine.buzzClue.startsWith(clueId),dd=S.cur&&S.cur.dd,myDD=dd&&S.cur.ddp===me.id&&!S.cur.ddShow,locked=myDD&&mine.wagerClue===clueId,open=S.cur&&!S.showA&&!dd,mx=Math.max(mine.score||0,vv(S.r,4)),frozen=Date.now()<frozenUntil,sbl=sbLeft(mine),canT=S.r<=2&&sbl>0;
   const w0=$("wg"),wv=w0?w0.value:"",wf=!!w0&&document.activeElement===w0;
   const fj=S.r===3&&S.fj,fel=!!fj&&fj.elig.includes(me.id),mxf=Math.max(0,mine.score||0);
   const w1=$("fa"),wav=w1?w1.value:"",waf=!!w1&&document.activeElement===w1;
@@ -276,18 +284,39 @@ function renderPlayer(){
     else if(fj.ph==="clue")fjBuzz=mine.fjL?dbtn("Answer locked"):`<div class="wg"><input id="fa" type="text" maxlength="100" placeholder="Your answer" aria-label="Your Final Jeopardy answer"><button class="p" id="fab">Lock in</button></div>`;
     else fjBuzz=dbtn("Final Jeopardy!");
   }
-  const bzHTML=fj?fjBuzz:myDD&&!locked?`<div class="wg"><input id="wg" type="number" inputmode="numeric" min="5" max="${mx}" placeholder="Wager 5 to ${mx}" aria-label="Your wager"><button class="p" id="wgb">Wager</button></div>`:`<button class="buzz p" id="buzz" ${open&&!buzzed?"":"disabled"}>${locked?"Wager locked: "+fmt(mine.wager):buzzed?"Buzzed in!":"BUZZ"}</button>`;
+  const bzHTML=fj?fjBuzz:myDD&&!locked?`<div class="wg"><input id="wg" type="number" inputmode="numeric" min="5" max="${mx}" placeholder="Wager 5 to ${mx}" aria-label="Your wager"><button class="p" id="wgb">Wager</button></div>`:`<button class="buzz p" id="buzz" ${open&&!buzzed&&!frozen?"":"disabled"}>${locked?"Wager locked: "+fmt(mine.wager):buzzed?"Buzzed in!":frozen?"❄ FROZEN ❄":"BUZZ"}</button>`;
   keepScroll(el,".sb",`<div class="pgrid"><div class="stage">${stageHTML(false)}</div>
   <div class="side"><div class="card row" style="justify-content:space-between"><b>${nm({name:me.name,naughty:mine.naughty})}</b>${sc(mine.score||0)}</div>
   ${bzHTML}
-  <div class="card sb"><b>Scoreboard</b>${sorted().map(p=>`<div class="pl"><span>${nm(p)}${p.id===me.id?" (you)":""}</span>${sc(p.score)}</div>`).join("")}</div></div></div>`);
+  <div class="card sb"><b>Scoreboard</b><div class="muted">${S.r<3?"Snowballs left: "+sbl+" of 2":"Snowballs are for rounds 1 and 2 only"}</div>${sorted().map(p=>`<div class="pl"><span>${nm(p)}${p.id===me.id?" (you)":""}</span><span class="row">${sc(p.score)}${canT&&p.id!==me.id?`<button data-sb="${p.id}" aria-label="Throw a snowball at ${esc(p.name)}" style="padding:5px 9px">❄ Throw</button>`:""}</span></div>`).join("")}</div></div></div>`);
   if($("wg")){$("wg").value=wv;if(wf)$("wg").focus();}
   if($("fa")){$("fa").value=wav;if(waf)$("fa").focus();}
   if($("fwb"))$("fwb").onclick=()=>{const raw=$("wg").value,v=Math.floor(+raw);if(raw===""||!(v>=0&&v<=mxf)){$("wg").value="";$("wg").placeholder="Enter 0 to "+mxf;return;}pRef.doc(me.id).update({fjW:v}).catch(console.error);};
   if($("fab"))$("fab").onclick=()=>{const t=$("fa").value.trim().slice(0,100);if(!t)return;pRef.doc(me.id).update({fjA:t,fjL:true}).catch(console.error);};
   if($("wgb"))$("wgb").onclick=()=>{const v=Math.floor(+$("wg").value);if(!(v>=5&&v<=mx)){$("wg").value="";$("wg").placeholder="Enter 5 to "+mx;return;}pRef.doc(me.id).update({wager:v,wagerClue:clueId}).catch(console.error);};
-  if($("buzz"))$("buzz").onclick=()=>pRef.doc(me.id).update({buzzClue:clueId,buzzAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(console.error);
+  if($("buzz"))$("buzz").onclick=()=>Date.now()<frozenUntil?0:pRef.doc(me.id).update({buzzClue:clueId,buzzAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(console.error);
 }
+const SB=2;let frozenUntil=0,seenHit=null,hitInit=false,tOut=null,tThaw=null;
+const sbLeft=p=>Math.max(0,SB-(p.sbUsed||0));
+function splat(by){
+  const el=$("splat");let h="";
+  for(let i=0;i<9;i++){const s=60+rnd(120);h+=`<div class="b" style="left:${rnd(90)}%;top:${rnd(90)}%;width:${s}px;height:${Math.round(s*(.8+Math.random()*.4))}px;animation-delay:${i*40}ms"></div>`}
+  h+=`<div class="msg">❄ Frozen! ❄<small>${esc(by)} hit you with a snowball</small></div>`;
+  el.innerHTML=h;el.className="on";
+  frozenUntil=Date.now()+3000;
+  clearTimeout(tOut);clearTimeout(tThaw);
+  tOut=setTimeout(()=>{el.className="on out"},2500);
+  tThaw=setTimeout(()=>{el.className="";el.innerHTML="";render()},3000);
+}
+$("player").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-sb]");if(!b||!me||!S||S.r>2)return;
+  const mp=P.find(p=>p.id===me.id),t=P.find(p=>p.id===b.dataset.sb);
+  if(!mp||!t||t.id===me.id||sbLeft(mp)<1)return;
+  const bt=firebase.firestore().batch();
+  bt.update(pRef.doc(t.id),{hitId:me.id+"-"+Date.now()+"-"+rnd(1e6),hitBy:me.name});
+  bt.update(pRef.doc(me.id),{sbUsed:inc(1)});
+  bt.commit().catch(console.error);
+});
 function join(){
   const name=$("pname").value.trim().slice(0,24);if(!name||!pRef)return;
   const id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));
@@ -351,7 +380,7 @@ $("adminDyn").addEventListener("click",e=>{
   else if(d.act==="adj"){pRef.doc(pid).update({score:inc(+d.s*adj)});return;}
   else if(d.act==="del"){pRef.doc(pid).delete();return;}
   else if(d.act==="rb"){if(!confirm("Reset the board?"))return;n.used={};n.cur=null;n.showA=false;n.dd=ddPick();clearWagers();}
-  else if(d.act==="rs"){if(!confirm("Reset all scores to $0?"))return;const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{score:0}));bt.commit();return;}
+  else if(d.act==="rs"){if(!confirm("Reset all scores to $0?"))return;const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{score:0,sbUsed:0}));bt.commit();return;}
   else if(d.act==="fjgo"){n.r=3;n.cur=null;n.showA=false;n.fj={ph:"cat",elig:P.filter(p=>p.score>0).map(p=>p.id),rev:[],showA:false,done:{}};const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{fjW:-1,fjA:"",fjL:false}));bt.commit().catch(console.error);}
   else if(d.act==="fjph"&&n.fj)n.fj.ph=d.ph;
   else if(d.act==="fjsa"&&n.fj)n.fj.showA=!n.fj.showA;
@@ -405,6 +434,9 @@ addEventListener("hashchange",render);
     if(me){const f=P.some(p=>p.id===me.id);
       if(f)seenMe=true;
       else if(seenMe||!pLoaded){me=null;seenMe=false;try{localStorage.removeItem("jp_me")}catch(e){}}}
+    if(me){const mp=P.find(p=>p.id===me.id);
+      if(mp){if(!hitInit){seenHit=mp.hitId||null;hitInit=true;}
+        else if(mp.hitId&&mp.hitId!==seenHit){seenHit=mp.hitId;if(S&&S.r<3)splat(mp.hitBy||"A player");}}}
     pLoaded=true;render();});
 })();
 </script>
