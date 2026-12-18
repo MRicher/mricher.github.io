@@ -382,35 +382,13 @@ $("player").addEventListener("click",e=>{
   bt.update(pRef.doc(me.id),{sbUsed:inc(1)});
   bt.commit().catch(console.error);
 });
-let dnpSeen=null,dQ=[],dBusy=false,AC=null,NB=null;
-function audio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){}return AC;}
-["pointerdown","keydown","touchstart"].forEach(v=>addEventListener(v,audio,{passive:true}));
-function discoSound(sec){
-  const ac=audio();if(!ac)return;
-  const go=()=>{
-    const t0=ac.currentTime+.08,bpm=116,b=60/bpm,n=Math.floor(sec/b);
-    const out=ac.createGain();out.gain.setValueAtTime(.55,t0);out.gain.setValueAtTime(.55,t0+sec-.6);out.gain.linearRampToValueAtTime(0,t0+sec);out.connect(ac.destination);
-    if(!NB){NB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
-    const tone=(type,f,t,d,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02);};
-    const kick=t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(out);o.start(t);o.stop(t+.32);};
-    const hit=(t,d,v,f)=>{const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=NB;h.type="highpass";h.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(h);h.connect(g);g.connect(out);s.start(t);s.stop(t+d+.02);};
-    const roots=[55,55,73.42,82.41],ch=[[220,261.63,329.63],[220,261.63,329.63],[293.66,349.23,440],[329.63,415.3,493.88]];
-    for(let i=0;i<n;i++){
-      const t=t0+i*b,k=Math.floor(i/4)%4;
-      kick(t);hit(t+b/2,.09,.25,7000);
-      if(i%2===1)hit(t,.14,.35,1500);
-      tone("sawtooth",roots[k],t,b*.45,.28);tone("sawtooth",roots[k]*2,t+b/2,b*.4,.22);
-      if(i%2===0)ch[k].forEach(f=>tone("square",f,t+b/2,.18,.05));
-    }
-  };
-  ac.state==="running"?go():ac.resume().then(go).catch(()=>{});
-}
+let dnpSeen=null,dQ=[],dBusy=false;
 function disco(name){dQ.push(name);if(!dBusy)nextDisco();}
 function nextDisco(){
   const name=dQ.shift();if(name===undefined){dBusy=false;return;}
   dBusy=true;
   const el=$("disco");$("dscName").textContent="🪩 "+name+" pressed the button!";
-  el.className="on";discoSound(10);
+  el.className="on";
   setTimeout(()=>{el.className="on out"},9500);
   setTimeout(()=>{el.className="";nextDisco()},10000);
 }
