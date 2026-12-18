@@ -550,7 +550,11 @@ addEventListener("hashchange",render);
       if(mp){if(!hitInit){seenHit=mp.hitId||null;hitInit=true;}
         else if(mp.hitId&&mp.hitId!==seenHit){seenHit=mp.hitId;if(S&&S.r<3)splat(mp.hitBy||"A player");}}}
     if(dnpSeen===null){dnpSeen={};P.forEach(p=>{dnpSeen[p.id]=p.dnpId||""});}
-    else P.forEach(p=>{if(!p.dnpId)dnpSeen[p.id]="";else if(dnpSeen[p.id]!==p.dnpId){const first=!dnpSeen[p.id];dnpSeen[p.id]=p.dnpId;if(first)disco(p.name);}});
+    else s.docChanges().forEach(ch=>{const id=ch.doc.id,pl=P.find(x=>x.id===id);
+      if(ch.type==="removed"){delete dnpSeen[id];return;}
+      if(!pl)return;
+      if(!pl.dnpId){dnpSeen[id]="";return;}
+      if(dnpSeen[id]!==pl.dnpId){const first=!dnpSeen[id];dnpSeen[id]=pl.dnpId;if(first&&ch.type==="modified")disco(pl.name);}});
     pLoaded=true;render();});
 })();
 </script>
