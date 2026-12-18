@@ -50,12 +50,19 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 .sc{font-weight:700;color:var(--gold)}.sc.neg{color:#ffb3b3}
 .buzz{flex:none;height:64px;font-size:1.3rem;width:100%}
 .sb{flex:1 1 auto!important;min-height:100px;overflow:auto}
-.bz{min-height:60px;max-height:22vh;overflow:auto;margin-top:6px}
+.bz{min-height:60px;max-height:30vh;overflow:auto;margin-top:6px}
 .joinc{max-width:420px;margin:40px auto;display:grid;gap:12px}
 @media(max-width:800px){.wrap{padding:10px 12px;gap:10px}.pgrid,.agrid{grid-template-columns:1fr;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);gap:12px}.buzz{height:54px}.grid{gap:5px;padding:6px}}
 #elf{position:fixed;z-index:6;display:none;width:clamp(64px,10vmin,110px);pointer-events:none;will-change:transform}
 #elf svg{display:block;width:100%;height:auto;overflow:visible}
 #elf.sign{width:clamp(120px,16vmin,180px)}
+.c{position:relative}
+.ddm{position:absolute;top:4px;right:6px;font-size:.6rem;font-weight:700;background:var(--gold);color:#2a1a00;padding:1px 5px;border-radius:3px}
+.clue .dd{font-size:clamp(1.6rem,5vmin,3.6rem);font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+.wg{flex:none;height:64px;display:flex;gap:8px}
+.wg input{height:100%;font-size:1.1rem;flex:1;min-width:0}
+.wg button{height:100%;white-space:nowrap}
+@media(max-width:800px){.wg{height:54px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -99,6 +106,8 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 const FIREBASE_CONFIG={apiKey:"AIzaSyC2ZDkjc4P7tKz4y9JixeSgEimP0ovy5_0",authDomain:"holiday-jeopardy-ee678.firebaseapp.com",projectId:"holiday-jeopardy-ee678",storageBucket:"holiday-jeopardy-ee678.firebasestorage.app",messagingSenderId:"637768370594",appId:"1:637768370594:web:3c4de5bd702e796e7c0afb"};
 
 const V=[200,400,600,800,1000];
+const rnd=n=>Math.floor(Math.random()*n);
+const ddPick=()=>({"1":"1-"+rnd(6)+"-"+(1+rnd(4)),"2":"2-"+rnd(6)+"-"+(1+rnd(4))});
 const vv=(r,i)=>V[i]*(r===2?2:1);
 const RN=r=>r===2?"Double Jeopardy!":"Jeopardy!";
 const CATS=[
@@ -179,12 +188,13 @@ const CATS=[
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=n=>(n<0?"−":"")+"$"+Math.abs(n).toLocaleString("en-CA");
-const newState=()=>({r:1,used:{},cur:null,showA:false});
+const newState=()=>({r:1,used:{},cur:null,showA:false,dd:ddPick()});
 let S=null,P=[],pLoaded=false,sRef=null,pRef=null,canEdit=false,status="conn",adj=200,me=null;
 try{me=JSON.parse(localStorage.getItem("jp_me"))}catch(e){}
 const view=()=>location.hash==="#admin"?"admin":location.hash==="#player"?"player":"home";
 const inc=n=>firebase.firestore.FieldValue.increment(n);
-const clone=()=>JSON.parse(JSON.stringify(S));
+const clone=()=>{const n=JSON.parse(JSON.stringify(S));if(!n.dd)n.dd=ddPick();return n};
+function clearWagers(){const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{wager:0,wagerClue:""}));bt.commit().catch(console.error);}
 function save(n){S=n;render();if(sRef)sRef.set({s:JSON.stringify(S)}).catch(console.error);}
 const note=t=>`<div class="card muted">${t}</div>`;
 const sc=n=>`<span class="sc ${n<0?"neg":""}">${fmt(n)}</span>`;
@@ -195,14 +205,17 @@ function boardHTML(adm){
   const cats=roundCats();let h=cats.map(c=>`<div class="h">${esc(c[0])}</div>`).join("");
   for(let i=0;i<5;i++)for(let c=0;c<6;c++){
     const id=S.r+"-"+c+"-"+i,cur=S.cur&&S.cur.id===id?" cur":"";
-    h+=S.used[id]?`<div class="c u"></div>`:adm?`<button class="c${cur}" data-c="${c}" data-i="${i}">${fmt(vv(S.r,i))}</button>`:`<div class="c${cur}">${fmt(vv(S.r,i))}</div>`;
+    const dm=adm&&S.dd&&S.dd[S.r]===id?`<small class="ddm">DD</small>`:"";
+    h+=S.used[id]?`<div class="c u"></div>`:adm?`<button class="c${cur}" data-c="${c}" data-i="${i}">${fmt(vv(S.r,i))}${dm}</button>`:`<div class="c${cur}">${fmt(vv(S.r,i))}</div>`;
   }
   return `<div class="grid" aria-label="${RN(S.r)} board">${h}</div>`;
 }
 function clueHTML(adm){
   if(!S.cur)return "";
-  const k=CATS[(S.r-1)*6+S.cur.c],[q,a]=k[S.cur.i+1],pub=S.showA;
-  return `<div class="clue"><div class="meta">${esc(k[0])} for ${fmt(vv(S.r,S.cur.i))}</div><div class="q">${esc(q)}</div><div class="a${pub?"":" ho"}">${pub||adm?esc(a):""}</div>${adm&&!pub?`<div class="tag">Answer visible to host only</div>`:""}</div>`;
+  const c=S.cur,k=CATS[(S.r-1)*6+c.c],[q,a]=k[c.i+1],pub=S.showA,pl=c.dd?P.find(p=>p.id===c.ddp):null;
+  if(c.dd&&!c.ddShow)return `<div class="clue"><div class="dd">Daily Double!</div><div class="q">${c.ddp?esc(pl?pl.name:"A player")+" is placing a wager":"The host is choosing who plays…"}</div><div class="meta">${esc(k[0])}</div>${adm?`<div class="tag">Host only: ${esc(q)} Answer: ${esc(a)}</div>`:""}</div>`;
+  const w=pl&&pl.wagerClue===c.id?pl.wager:0,meta=c.dd?`${esc(k[0])} — Daily Double, wager ${fmt(w)}`:`${esc(k[0])} for ${fmt(vv(S.r,c.i))}`;
+  return `<div class="clue"><div class="meta">${meta}</div><div class="q">${esc(q)}</div><div class="a${pub?"":" ho"}">${pub||adm?esc(a):""}</div>${adm&&!pub?`<div class="tag">Answer visible to host only</div>`:""}</div>`;
 }
 function buzzers(){return P.filter(p=>S.cur&&p.buzzClue===S.cur.id).sort((a,b)=>(a.buzzAt?a.buzzAt.toMillis():9e15)-(b.buzzAt?b.buzzAt.toMillis():9e15));}
 function keepScroll(el,sel,html){const o=el.querySelector(sel),st=o?o.scrollTop:0;el.innerHTML=html;const n=el.querySelector(sel);if(n)n.scrollTop=st;}
@@ -216,11 +229,15 @@ function renderPlayer(){
     $("join").onclick=join;$("pname").onkeydown=e=>{if(e.key==="Enter")join()};return;
   }
   const mine=P.find(p=>p.id===me.id)||{score:0};
-  const clueId=S.cur&&S.cur.id,buzzed=mine.buzzClue&&clueId&&mine.buzzClue.startsWith(clueId),open=S.cur&&!S.showA;
+  const clueId=S.cur&&S.cur.id,buzzed=mine.buzzClue&&clueId&&mine.buzzClue.startsWith(clueId),dd=S.cur&&S.cur.dd,myDD=dd&&S.cur.ddp===me.id&&!S.cur.ddShow,locked=myDD&&mine.wagerClue===clueId,open=S.cur&&!S.showA&&!dd,mx=Math.max(mine.score||0,vv(S.r,4));
+  const w0=$("wg"),wv=w0?w0.value:"",wf=!!w0&&document.activeElement===w0;
+  const bzHTML=myDD&&!locked?`<div class="wg"><input id="wg" type="number" inputmode="numeric" min="5" max="${mx}" placeholder="Wager 5 to ${mx}" aria-label="Your wager"><button class="p" id="wgb">Wager</button></div>`:`<button class="buzz p" id="buzz" ${open&&!buzzed?"":"disabled"}>${locked?"Wager locked: "+fmt(mine.wager):buzzed?"Buzzed in!":"BUZZ"}</button>`;
   keepScroll(el,".sb",`<div class="pgrid"><div class="stage">${boardHTML(false)}${clueHTML(false)}</div>
   <div class="side"><div class="card row" style="justify-content:space-between"><b>${esc(me.name)}</b>${sc(mine.score||0)}</div>
-  <button class="buzz p" id="buzz" ${open&&!buzzed?"":"disabled"}>${buzzed?"Buzzed in!":"BUZZ"}</button>
+  ${bzHTML}
   <div class="card sb"><b>Scoreboard</b>${sorted().map(p=>`<div class="pl"><span>${esc(p.name)}${p.id===me.id?" (you)":""}</span>${sc(p.score)}</div>`).join("")}</div></div></div>`);
+  if($("wg")){$("wg").value=wv;if(wf)$("wg").focus();}
+  if($("wgb"))$("wgb").onclick=()=>{const v=Math.floor(+$("wg").value);if(!(v>=5&&v<=mx)){$("wg").value="";$("wg").placeholder="Enter 5 to "+mx;return;}pRef.doc(me.id).update({wager:v,wagerClue:clueId}).catch(console.error);};
   if($("buzz"))$("buzz").onclick=()=>pRef.doc(me.id).update({buzzClue:clueId,buzzAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(console.error);
 }
 function join(){
@@ -235,12 +252,17 @@ function renderAdmin(){
   if(status==="nodb"){el.innerHTML=note("Live sync is unavailable. Check the Firebase config at the top of the script.");return;}
   if(!canEdit){el.innerHTML=note("Host sign-in required to use the admin screen.");return;}
   if(!S){el.innerHTML=note("Connecting…");return;}
-  if(document.activeElement&&document.activeElement.id==="adj")return;
-  const cur=S.cur,val=cur?vv(S.r,cur.i):0,bz=buzzers(),dis=cur?"":"disabled";
+  if(document.activeElement&&["adj","adw"].includes(document.activeElement.id))return;
+  const cur=S.cur,bz=buzzers(),dis=cur?"":"disabled",dd=cur&&cur.dd,dp=dd&&cur.ddp?P.find(p=>p.id===cur.ddp):null,wg=dp&&dp.wagerClue===cur.id?dp.wager:null,val=cur?(dd?(wg||0):vv(S.r,cur.i)):0;
+  let pan;
+  if(!cur)pan=`<b>Buzzed in</b><div class="bz"><div class="muted">Open a clue to start.</div></div>`;
+  else if(dd&&!cur.ddp)pan=`<b>Daily Double! Who is playing?</b><div class="bz">${sorted().map(p=>`<div class="pl"><span>${esc(p.name)}</span><button class="p" data-act="ddp" data-pid="${p.id}">Select</button></div>`).join("")||`<div class="muted">No players yet.</div>`}</div>`;
+  else if(dd)pan=`<b>Daily Double: ${esc(dp?dp.name:"player")}</b><div class="bz"><div class="pl"><span>Wager</span><span class="sc">${wg!==null?fmt(wg):"waiting…"}</span></div><div class="row"><input id="adw" type="number" min="5" placeholder="Set wager" aria-label="Set wager for player" style="width:120px"><button data-act="ddw">Set</button><button class="p" data-act="ddshow" ${wg!==null&&!cur.ddShow?"":"disabled"}>Reveal clue</button></div><div class="pl"><span>Result</span><span class="row"><button class="ok" data-act="ok" data-pid="${cur.ddp}" ${cur.ddShow&&!cur.ddDone&&wg?"":"disabled"}>+${fmt(val)}</button><button class="no" data-act="no" data-pid="${cur.ddp}" ${cur.ddShow&&!cur.ddDone&&wg?"":"disabled"}>−${fmt(val)}</button></span></div></div>`;
+  else pan=`<b>Buzzed in</b><div class="bz">${bz.length?bz.map((p,k)=>`<div class="pl"><span>${k+1}. ${esc(p.name)}</span><span class="row"><button class="ok" data-act="ok" data-pid="${p.id}">+${fmt(val)}</button><button class="no" data-act="no" data-pid="${p.id}">−${fmt(val)}</button></span></div>`).join(""):`<div class="muted">Nobody yet.</div>`}</div>`;
   keepScroll(el,".side",`<div class="agrid"><div class="stage">${boardHTML(true)}${clueHTML(true)}</div><div class="side">
   <div class="card"><div class="row"><button class="p" data-act="showA" ${dis}>${S.showA?"Hide answer from players":"Show answer to players"}</button></div>
    <div class="row" style="margin-top:6px"><button data-act="close" ${dis}>Close clue (used)</button><button data-act="back" ${dis}>Back to board</button></div>
-   <div style="margin-top:8px"><b>Buzzed in</b><div class="bz">${!cur?`<div class="muted">Open a clue to start.</div>`:bz.length?bz.map((p,k)=>`<div class="pl"><span>${k+1}. ${esc(p.name)}</span><span class="row"><button class="ok" data-act="ok" data-pid="${p.id}">+${fmt(val)}</button><button class="no" data-act="no" data-pid="${p.id}">−${fmt(val)}</button></span></div>`).join(""):`<div class="muted">Nobody yet.</div>`}</div></div></div>
+   <div style="margin-top:8px">${pan}</div></div>
   <div class="card"><b>Players (${P.length})</b>
    <div class="row" style="margin:8px 0"><label class="muted" for="adj">Adjust by</label><input id="adj" type="number" min="0" step="100" value="${adj}" style="width:100px"></div>
    ${sorted().map(p=>`<div class="pl"><span>${esc(p.name)}</span><span class="row">${sc(p.score)}<button data-act="adj" data-pid="${p.id}" data-s="1" aria-label="Add to ${esc(p.name)}">＋</button><button data-act="adj" data-pid="${p.id}" data-s="-1" aria-label="Subtract from ${esc(p.name)}">−</button><button class="d" data-act="del" data-pid="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span></div>`).join("")||`<div class="muted">No players yet. Share the link and have them open “Players”.</div>`}</div>
@@ -258,17 +280,20 @@ function render(){
 
 $("adminDyn").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!S||!canEdit)return;const n=clone(),d=b.dataset;
-  const val=n.cur?vv(n.r,n.cur.i):0,pid=d.pid;
-  if(d.c!==undefined){n.cur={c:+d.c,i:+d.i,id:n.r+"-"+d.c+"-"+d.i};n.showA=false;}
+  const dpl=n.cur&&n.cur.dd?P.find(p=>p.id===n.cur.ddp):null,val=n.cur?(n.cur.dd?(dpl&&dpl.wagerClue===n.cur.id?dpl.wager:0):vv(n.r,n.cur.i)):0,pid=d.pid;
+  if(d.c!==undefined){const id=n.r+"-"+d.c+"-"+d.i,dd=!!(n.dd&&n.dd[n.r]===id);n.cur={c:+d.c,i:+d.i,id,dd,ddp:"",ddShow:false,ddDone:false};n.showA=false;if(dd)clearWagers();}
   else if(d.round){n.r=+d.round;n.cur=null;n.showA=false;}
   else if(d.act==="showA")n.showA=!n.showA;
   else if(d.act==="close"){n.used[n.cur.id]=1;n.cur=null;n.showA=false;}
   else if(d.act==="back"){n.cur=null;n.showA=false;}
-  else if(d.act==="ok"){pRef.doc(pid).update({score:inc(val)});n.showA=true;}
-  else if(d.act==="no"){pRef.doc(pid).update({score:inc(-val),buzzClue:n.cur.id+"!"});}
+  else if(d.act==="ddp")n.cur.ddp=pid;
+  else if(d.act==="ddshow")n.cur.ddShow=true;
+  else if(d.act==="ddw"){const v=Math.floor(+$("adw").value);if(!(v>=5))return;pRef.doc(n.cur.ddp).update({wager:v,wagerClue:n.cur.id}).catch(console.error);return;}
+  else if(d.act==="ok"){pRef.doc(pid).update({score:inc(val)});n.showA=true;if(n.cur.dd)n.cur.ddDone=true;}
+  else if(d.act==="no"){pRef.doc(pid).update({score:inc(-val),buzzClue:n.cur.id+"!"});if(n.cur.dd){n.cur.ddDone=true;n.showA=true;}}
   else if(d.act==="adj"){pRef.doc(pid).update({score:inc(+d.s*adj)});return;}
   else if(d.act==="del"){pRef.doc(pid).delete();return;}
-  else if(d.act==="rb"){if(!confirm("Reset the board?"))return;n.used={};n.cur=null;n.showA=false;}
+  else if(d.act==="rb"){if(!confirm("Reset the board?"))return;n.used={};n.cur=null;n.showA=false;n.dd=ddPick();clearWagers();}
   else if(d.act==="rs"){if(!confirm("Reset all scores to $0?"))return;const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{score:0}));bt.commit();return;}
   else return;
   save(n);
@@ -308,7 +333,7 @@ addEventListener("hashchange",render);
   $("logout").onclick=()=>auth.signOut();
   const timer=setTimeout(()=>{if(!S){status="nodb";render();}},10000);
   sRef.onSnapshot(s=>{clearTimeout(timer);
-    if(s.exists){try{const x=JSON.parse(s.data().s);if(x&&x.used)S=x;}catch(e){}}
+    if(s.exists){try{const x=JSON.parse(s.data().s);if(x&&x.used){if(!x.dd){x.dd=(S&&S.dd)||ddPick();if(canEdit)sRef.set({s:JSON.stringify(x)}).catch(()=>{});}S=x;}}catch(e){}}
     else if(canEdit){S=newState();sRef.set({s:JSON.stringify(S)}).catch(()=>{});}
     else status="wait";
     render();},()=>{clearTimeout(timer);status="nodb";render();});
