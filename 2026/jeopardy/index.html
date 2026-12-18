@@ -417,7 +417,8 @@ function nextDisco(){
 $("player").addEventListener("click",e=>{
   if(!e.target.closest("#dnp")||!me||!pRef)return;
   const mp=P.find(p=>p.id===me.id);if(!mp||mp.dnpUsed)return;
-  pRef.doc(me.id).update({dnpUsed:true,dnpId:me.id+"-"+Date.now()}).catch(console.error);
+  const ref=pRef.doc(me.id);
+  firebase.firestore().runTransaction(async t=>{const d=await t.get(ref);if(d.exists&&d.data().dnpUsed)return;t.update(ref,{dnpUsed:true,dnpId:me.id+"-"+Date.now()});}).catch(console.error);
 });
 const ddMax=p=>Math.max(p?(p.score||0):0,vv(S.r,4));
 document.addEventListener("input",e=>{
@@ -549,7 +550,7 @@ addEventListener("hashchange",render);
       if(mp){if(!hitInit){seenHit=mp.hitId||null;hitInit=true;}
         else if(mp.hitId&&mp.hitId!==seenHit){seenHit=mp.hitId;if(S&&S.r<3)splat(mp.hitBy||"A player");}}}
     if(dnpSeen===null){dnpSeen={};P.forEach(p=>{dnpSeen[p.id]=p.dnpId||""});}
-    else P.forEach(p=>{if(p.dnpId&&dnpSeen[p.id]!==p.dnpId){dnpSeen[p.id]=p.dnpId;disco(p.name);}});
+    else P.forEach(p=>{if(!p.dnpId)dnpSeen[p.id]="";else if(dnpSeen[p.id]!==p.dnpId){const first=!dnpSeen[p.id];dnpSeen[p.id]=p.dnpId;if(first)disco(p.name);}});
     pLoaded=true;render();});
 })();
 </script>
