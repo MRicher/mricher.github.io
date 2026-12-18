@@ -78,6 +78,29 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 @keyframes spl{to{transform:scale(1)}}
 #splat .msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#0b3a5c;font-weight:800;font-size:clamp(1.2rem,4vmin,2.4rem);padding:14px 26px;border-radius:12px;text-align:center;border:3px solid #7cc4ee}
 #splat .msg small{display:block;font-size:.5em;font-weight:700;margin-top:4px}
+#disco{position:fixed;inset:0;z-index:8;pointer-events:none;display:none;overflow:hidden;opacity:1;transition:opacity .5s}
+#disco.on{display:block}
+#disco.out{opacity:0}
+#disco .lights{position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,0,150,.5),transparent 42%),radial-gradient(circle at 80% 30%,rgba(0,200,255,.5),transparent 42%),radial-gradient(circle at 50% 95%,rgba(255,220,0,.45),transparent 48%),rgba(12,0,32,.62);animation:dhue 4s linear infinite}
+#disco .floor{position:absolute;left:0;right:0;bottom:0;height:20vh;background:repeating-conic-gradient(#e91e8c 0 25%,#29b6f6 0 50%) 0 0/12vmin 12vmin;opacity:.75;animation:dhue 4s linear infinite}
+#disco .ball{--bw:clamp(110px,24vmin,210px);position:absolute;top:0;left:50%;width:var(--bw);margin-left:calc(var(--bw)/-2);transform-origin:50% 0;animation:dswing 2s ease-in-out infinite alternate}
+#disco .ball svg{display:block;width:100%;height:auto}
+#disco .dtiles{animation:dtile .6s linear infinite}
+#disco .elf{position:absolute;left:50%;bottom:9vh;height:min(60vh,520px);aspect-ratio:160/262;transform:translateX(-50%)}
+#disco .elf svg{display:block;height:100%;width:auto;overflow:visible;animation:dbob .5s ease-in-out infinite alternate}
+#disco .dleg1{transform-origin:70px 168px;animation:dleg .5s ease-in-out infinite alternate}
+#disco .dleg2{transform-origin:92px 168px;animation:dleg .5s ease-in-out infinite alternate-reverse}
+#disco .darm{transform-origin:108px 122px;animation:dpt 2.4s ease-in-out infinite}
+#disco .dhead{transform-origin:80px 90px;animation:dhead 1s ease-in-out infinite alternate}
+#disco .nm{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2vh);background:#111;color:#fff;border:3px solid var(--gold);border-radius:12px;padding:10px 22px;font-weight:800;font-size:clamp(1.1rem,3.4vmin,2.2rem);text-align:center;max-width:92vw;overflow-wrap:anywhere}
+@keyframes dhue{to{filter:hue-rotate(360deg)}}
+@keyframes dbob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-14px) rotate(2deg)}}
+@keyframes dswing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes dpt{0%,35%{transform:rotate(0)}50%,85%{transform:rotate(180deg)}100%{transform:rotate(0)}}
+@keyframes dleg{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes dtile{to{transform:translateX(10px)}}
+@keyframes dhead{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){#disco *{animation:none!important}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -103,6 +126,47 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 <g id="sg" style="display:none"><rect x="-30" y="108" width="180" height="62" rx="5" fill="#fff8e1" stroke="#8b5a2b" stroke-width="3"/><text x="60" y="134" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="16" fill="#7d0a1d"><tspan id="sg1" x="60"></tspan><tspan id="sg2" x="60" dy="22"></tspan></text><circle cx="-30" cy="139" r="9" fill="#fff" stroke="#d9d9d9"/><circle cx="150" cy="139" r="9" fill="#fff" stroke="#d9d9d9"/></g>
 </svg></div>
 <div id="splat" role="status"></div>
+<div id="disco">
+  <div class="lights"></div>
+  <div class="floor"></div>
+  <div class="ball" aria-hidden="true"><svg viewBox="0 0 100 126" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="dtp" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#8f9bab"/><rect x=".5" y=".5" width="4" height="4" fill="#e6ecf4"/><rect x="5.5" y=".5" width="4" height="4" fill="#c4cedb"/><rect x=".5" y="5.5" width="4" height="4" fill="#c4cedb"/><rect x="5.5" y="5.5" width="4" height="4" fill="#f7fbff"/></pattern>
+      <clipPath id="dcp"><circle cx="50" cy="82" r="38"/></clipPath>
+      <radialGradient id="dsh" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+    </defs>
+    <line x1="50" y1="0" x2="50" y2="44" stroke="#ddd" stroke-width="2"/>
+    <g clip-path="url(#dcp)"><rect class="dtiles" x="-20" y="40" width="140" height="90" fill="url(#dtp)"/></g>
+    <circle cx="50" cy="82" r="38" fill="url(#dsh)"/>
+    <path d="M18 40L22 48L30 44L22 40Z M84 54L88 62L96 58L88 54Z" fill="#fff" opacity=".9"/>
+  </svg></div>
+  <div class="elf" aria-hidden="true"><svg viewBox="0 -14 160 262" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="80" cy="241" rx="44" ry="6" fill="#000" opacity=".35"/>
+    <g class="dleg1"><path d="M60 168H80L78 224L92 236H54L62 224Z" fill="#fff" stroke="#d9d9d9"/><path d="M52 236H94V244H52Z" fill="#111"/></g>
+    <g class="dleg2"><path d="M82 168H102L100 224L106 236H70L84 224Z" fill="#fff" stroke="#d9d9d9"/><path d="M68 236H110V244H68Z" fill="#111"/></g>
+    <path d="M52 118Q80 108 108 118L112 176H48Z" fill="#fff" stroke="#d9d9d9"/>
+    <path d="M68 114L80 146L92 114Z" fill="#7d0a1d"/>
+    <path d="M62 112L80 148L68 152L54 120Z" fill="#fff" stroke="#d9d9d9"/><path d="M98 112L80 148L92 152L106 120Z" fill="#fff" stroke="#d9d9d9"/>
+    <rect x="48" y="170" width="64" height="7" fill="#333"/><rect x="74" y="169" width="12" height="9" rx="2" fill="#ffd54a"/>
+    <path d="M52 122Q30 140 38 160Q46 170 56 166" fill="none" stroke="#d9d9d9" stroke-width="14" stroke-linecap="round"/>
+    <path d="M52 122Q30 140 38 160Q46 170 56 166" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="57" cy="166" r="6" fill="#f9d3b4"/>
+    <g class="darm"><path d="M108 122L138 62" stroke="#d9d9d9" stroke-width="14" stroke-linecap="round"/><path d="M108 122L138 62" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cx="140" cy="58" r="7" fill="#f9d3b4"/><path d="M144 52L150 40" stroke="#f9d3b4" stroke-width="4" stroke-linecap="round"/></g>
+    <g class="dhead">
+      <circle cx="53" cy="66" r="6" fill="#f6c9a5"/><circle cx="107" cy="66" r="6" fill="#f6c9a5"/>
+      <circle cx="80" cy="64" r="27" fill="#f9d3b4"/>
+      <path d="M53 58Q58 36 80 38Q102 36 107 58Q94 50 80 52Q66 50 53 58Z" fill="#7a4a2b"/>
+      <path d="M55 46Q58 22 80 -6Q102 22 105 46Z" fill="#d01f2f"/>
+      <path d="M52 46Q80 38 108 46L108 54Q80 46 52 54Z" fill="#fff" stroke="#e2e2e2"/>
+      <circle cx="80" cy="-6" r="6" fill="#fff" stroke="#e2e2e2"/>
+      <rect x="56" y="62" width="21" height="12" rx="5" fill="#111"/><rect x="83" y="62" width="21" height="12" rx="5" fill="#111"/><path d="M77 66H83" stroke="#111" stroke-width="2"/>
+      <path d="M60 65L66 65M87 65L93 65" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+      <circle cx="80" cy="76" r="2" fill="#eeb08e"/>
+      <path d="M70 82Q80 92 90 82" stroke="#9b3a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg></div>
+  <div class="nm" id="dscName" role="status"></div>
+</div>
 <div class="wrap">
   <div class="top"><h1 id="title">Holiday Jeopardy!</h1></div>
   <div id="home" class="card center"></div>
@@ -271,7 +335,7 @@ function renderPlayer(){
     $("join").onclick=join;$("pname").onkeydown=e=>{if(e.key==="Enter")join()};return;
   }
   const mine=P.find(p=>p.id===me.id)||{score:0};
-  const clueId=S.cur&&S.cur.id,buzzed=mine.buzzClue&&clueId&&mine.buzzClue.startsWith(clueId),dd=S.cur&&S.cur.dd,myDD=dd&&S.cur.ddp===me.id&&!S.cur.ddShow,locked=myDD&&mine.wagerClue===clueId,open=S.cur&&!S.showA&&!dd,mx=Math.max(mine.score||0,vv(S.r,4)),frozen=Date.now()<frozenUntil,sbl=sbLeft(mine),canT=S.r<=2&&sbl>0;
+  const clueId=S.cur&&S.cur.id,buzzed=mine.buzzClue&&clueId&&mine.buzzClue.startsWith(clueId),dd=S.cur&&S.cur.dd,myDD=dd&&S.cur.ddp===me.id&&!S.cur.ddShow,locked=myDD&&mine.wagerClue===clueId,open=S.cur&&!S.showA&&!dd,mx=Math.max(mine.score||0,vv(S.r,4)),frozen=Date.now()<frozenUntil,sbl=sbLeft(mine),canT=S.r<=2&&sbl>0,dnpU=!!mine.dnpUsed;
   const w0=$("wg"),wv=w0?w0.value:"",wf=!!w0&&document.activeElement===w0;
   const fj=S.r===3&&S.fj,fel=!!fj&&fj.elig.includes(me.id),mxf=Math.max(0,mine.score||0);
   const w1=$("fa"),wav=w1?w1.value:"",waf=!!w1&&document.activeElement===w1;
@@ -280,14 +344,15 @@ function renderPlayer(){
     const dbtn=t=>`<button class="buzz p" disabled>${t}</button>`;
     if(fj.ph==="winners")fjBuzz=dbtn("Thanks for playing!");
     else if(!fel)fjBuzz=dbtn(fj.ph==="cat"?"Final Jeopardy!":"Sitting this one out");
-    else if(fj.ph==="wager")fjBuzz=mine.fjW>=0?dbtn("Wager locked: "+fmt(mine.fjW)):`<div class="wg"><input id="wg" type="number" inputmode="numeric" min="0" max="${mxf}" placeholder="Wager 0 to ${mxf}" aria-label="Final Jeopardy wager"><button class="p" id="fwb">Wager</button></div>`;
+    else if(fj.ph==="wager")fjBuzz=mine.fjW>=0?dbtn("Wager locked: "+fmt(mine.fjW)):`<div class="wg"><input id="wg" type="text" inputmode="numeric" autocomplete="off" maxlength="${String(mxf).length}" data-max="${mxf}" placeholder="Wager 0 to ${mxf}" aria-label="Final Jeopardy wager"><button class="p" id="fwb">Wager</button></div>`;
     else if(fj.ph==="clue")fjBuzz=mine.fjL?dbtn("Answer locked"):`<div class="wg"><input id="fa" type="text" maxlength="100" placeholder="Your answer" aria-label="Your Final Jeopardy answer"><button class="p" id="fab">Lock in</button></div>`;
     else fjBuzz=dbtn("Final Jeopardy!");
   }
-  const bzHTML=fj?fjBuzz:myDD&&!locked?`<div class="wg"><input id="wg" type="number" inputmode="numeric" min="5" max="${mx}" placeholder="Wager 5 to ${mx}" aria-label="Your wager"><button class="p" id="wgb">Wager</button></div>`:`<button class="buzz p" id="buzz" ${open&&!buzzed&&!frozen?"":"disabled"}>${locked?"Wager locked: "+fmt(mine.wager):buzzed?"Buzzed in!":frozen?"❄ FROZEN ❄":"BUZZ"}</button>`;
+  const bzHTML=fj?fjBuzz:myDD&&!locked?`<div class="wg"><input id="wg" type="text" inputmode="numeric" autocomplete="off" maxlength="${String(mx).length}" data-max="${mx}" placeholder="Wager 5 to ${mx}" aria-label="Your wager"><button class="p" id="wgb">Wager</button></div>`:`<button class="buzz p" id="buzz" ${open&&!buzzed&&!frozen?"":"disabled"}>${locked?"Wager locked: "+fmt(mine.wager):buzzed?"Buzzed in!":frozen?"❄ FROZEN ❄":"BUZZ"}</button>`;
   keepScroll(el,".sb",`<div class="pgrid"><div class="stage">${stageHTML(false)}</div>
   <div class="side"><div class="card row" style="justify-content:space-between"><b>${nm({name:me.name,naughty:mine.naughty})}</b>${sc(mine.score||0)}</div>
   ${bzHTML}
+  <button class="d" id="dnp" style="flex:none;padding:8px 12px;font-weight:700;letter-spacing:.06em" ${dnpU?"disabled":""}>${dnpU?"You pressed it!":"DO NOT PRESS"}</button>
   <div class="card sb"><b>Scoreboard</b><div class="muted">${S.r<3?"Snowballs left: "+sbl+" of 2":"Snowballs are for rounds 1 and 2 only"}</div>${sorted().map(p=>`<div class="pl"><span>${nm(p)}${p.id===me.id?" (you)":""}</span><span class="row">${sc(p.score)}${canT&&p.id!==me.id?`<button data-sb="${p.id}" aria-label="Throw a snowball at ${esc(p.name)}" style="padding:5px 9px">❄ Throw</button>`:""}</span></div>`).join("")}</div></div></div>`);
   if($("wg")){$("wg").value=wv;if(wf)$("wg").focus();}
   if($("fa")){$("fa").value=wav;if(waf)$("fa").focus();}
@@ -303,10 +368,10 @@ function splat(by){
   for(let i=0;i<9;i++){const s=60+rnd(120);h+=`<div class="b" style="left:${rnd(90)}%;top:${rnd(90)}%;width:${s}px;height:${Math.round(s*(.8+Math.random()*.4))}px;animation-delay:${i*40}ms"></div>`}
   h+=`<div class="msg">❄ Frozen! ❄<small>${esc(by)} hit you with a snowball</small></div>`;
   el.innerHTML=h;el.className="on";
-  frozenUntil=Date.now()+3000;
+  frozenUntil=Date.now()+5000;
   clearTimeout(tOut);clearTimeout(tThaw);
-  tOut=setTimeout(()=>{el.className="on out"},2500);
-  tThaw=setTimeout(()=>{el.className="";el.innerHTML="";render()},3000);
+  tOut=setTimeout(()=>{el.className="on out"},4500);
+  tThaw=setTimeout(()=>{el.className="";el.innerHTML="";render()},5000);
 }
 $("player").addEventListener("click",e=>{
   const b=e.target.closest("button[data-sb]");if(!b||!me||!S||S.r>2)return;
@@ -316,6 +381,51 @@ $("player").addEventListener("click",e=>{
   bt.update(pRef.doc(t.id),{hitId:me.id+"-"+Date.now()+"-"+rnd(1e6),hitBy:me.name});
   bt.update(pRef.doc(me.id),{sbUsed:inc(1)});
   bt.commit().catch(console.error);
+});
+let dnpSeen=null,dQ=[],dBusy=false,AC=null,NB=null;
+function audio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){}return AC;}
+["pointerdown","keydown","touchstart"].forEach(v=>addEventListener(v,audio,{passive:true}));
+function discoSound(sec){
+  const ac=audio();if(!ac)return;
+  const go=()=>{
+    const t0=ac.currentTime+.08,bpm=116,b=60/bpm,n=Math.floor(sec/b);
+    const out=ac.createGain();out.gain.setValueAtTime(.55,t0);out.gain.setValueAtTime(.55,t0+sec-.6);out.gain.linearRampToValueAtTime(0,t0+sec);out.connect(ac.destination);
+    if(!NB){NB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+    const tone=(type,f,t,d,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02);};
+    const kick=t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(out);o.start(t);o.stop(t+.32);};
+    const hit=(t,d,v,f)=>{const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();s.buffer=NB;h.type="highpass";h.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(h);h.connect(g);g.connect(out);s.start(t);s.stop(t+d+.02);};
+    const roots=[55,55,73.42,82.41],ch=[[220,261.63,329.63],[220,261.63,329.63],[293.66,349.23,440],[329.63,415.3,493.88]];
+    for(let i=0;i<n;i++){
+      const t=t0+i*b,k=Math.floor(i/4)%4;
+      kick(t);hit(t+b/2,.09,.25,7000);
+      if(i%2===1)hit(t,.14,.35,1500);
+      tone("sawtooth",roots[k],t,b*.45,.28);tone("sawtooth",roots[k]*2,t+b/2,b*.4,.22);
+      if(i%2===0)ch[k].forEach(f=>tone("square",f,t+b/2,.18,.05));
+    }
+  };
+  ac.state==="running"?go():ac.resume().then(go).catch(()=>{});
+}
+function disco(name){dQ.push(name);if(!dBusy)nextDisco();}
+function nextDisco(){
+  const name=dQ.shift();if(name===undefined){dBusy=false;return;}
+  dBusy=true;
+  const el=$("disco");$("dscName").textContent="🪩 "+name+" pressed the button!";
+  el.className="on";discoSound(10);
+  setTimeout(()=>{el.className="on out"},9500);
+  setTimeout(()=>{el.className="";nextDisco()},10000);
+}
+$("player").addEventListener("click",e=>{
+  if(!e.target.closest("#dnp")||!me||!pRef)return;
+  const mp=P.find(p=>p.id===me.id);if(!mp||mp.dnpUsed)return;
+  pRef.doc(me.id).update({dnpUsed:true,dnpId:me.id+"-"+Date.now()}).catch(console.error);
+});
+const ddMax=p=>Math.max(p?(p.score||0):0,vv(S.r,4));
+document.addEventListener("input",e=>{
+  const t=e.target;if(!t||!t.dataset||t.dataset.max===undefined)return;
+  const mx=Math.max(0,Math.floor(+t.dataset.max)||0);
+  let v=t.value.replace(/\D/g,"").slice(0,String(mx).length);
+  if(v!==""&&+v>mx)v=String(mx);
+  if(v!==t.value)t.value=v;
 });
 function join(){
   const name=$("pname").value.trim().slice(0,24);if(!name||!pRef)return;
@@ -342,7 +452,7 @@ function renderAdmin(){
   let pan;
   if(!cur)pan=`<b>Buzzed in</b><div class="bz"><div class="muted">Open a clue to start.</div></div>`;
   else if(dd&&!cur.ddp)pan=`<b>Daily Double! Who is playing?</b><div class="bz">${sorted().map(p=>`<div class="pl"><span>${nm(p)}</span><button class="p" data-act="ddp" data-pid="${p.id}">Select</button></div>`).join("")||`<div class="muted">No players yet.</div>`}</div>`;
-  else if(dd)pan=`<b>Daily Double: ${esc(dp?dp.name:"player")}</b><div class="bz"><div class="pl"><span>Wager</span><span class="sc">${wg!==null?fmt(wg):"waiting…"}</span></div><div class="row"><input id="adw" type="number" min="5" placeholder="Set wager" aria-label="Set wager for player" style="width:120px"><button data-act="ddw">Set</button><button class="p" data-act="ddshow" ${wg!==null&&!cur.ddShow?"":"disabled"}>Reveal clue</button></div><div class="pl"><span>Result</span><span class="row"><button class="ok" data-act="ok" data-pid="${cur.ddp}" ${cur.ddShow&&!cur.ddDone&&wg?"":"disabled"}>+${fmt(val)}</button><button class="no" data-act="no" data-pid="${cur.ddp}" ${cur.ddShow&&!cur.ddDone&&wg?"":"disabled"}>−${fmt(val)}</button></span></div></div>`;
+  else if(dd)pan=`<b>Daily Double: ${esc(dp?dp.name:"player")}</b><div class="bz"><div class="pl"><span>Wager</span><span class="sc">${wg!==null?fmt(wg):"waiting…"}</span></div><div class="row"><input id="adw" type="text" inputmode="numeric" autocomplete="off" maxlength="${String(ddMax(dp)).length}" data-max="${ddMax(dp)}" placeholder="5 to ${ddMax(dp)}" aria-label="Set wager for player" style="width:120px"><button data-act="ddw">Set</button><button class="p" data-act="ddshow" ${wg!==null&&!cur.ddShow?"":"disabled"}>Reveal clue</button></div><div class="pl"><span>Result</span><span class="row"><button class="ok" data-act="ok" data-pid="${cur.ddp}" ${cur.ddShow&&!cur.ddDone&&wg?"":"disabled"}>+${fmt(val)}</button><button class="no" data-act="no" data-pid="${cur.ddp}" ${cur.ddShow&&!cur.ddDone&&wg?"":"disabled"}>−${fmt(val)}</button></span></div></div>`;
   else pan=`<b>Buzzed in</b><div class="bz">${bz.length?bz.map((p,k)=>`<div class="pl"><span>${k+1}. ${nm(p)}</span><span class="row"><button class="ok" data-act="ok" data-pid="${p.id}">+${fmt(val)}</button><button class="no" data-act="no" data-pid="${p.id}">−${fmt(val)}</button></span></div>`).join(""):`<div class="muted">Nobody yet.</div>`}</div>`;
   keepScroll(el,".side",`<div class="agrid"><div class="stage">${stageHTML(true)}</div><div class="side">
   ${S.r===3?fjPanel:`<div class="card"><div class="row"><button class="p" data-act="showA" ${dis}>${S.showA?"Hide answer from players":"Show answer to players"}</button></div>
@@ -350,7 +460,7 @@ function renderAdmin(){
    <div style="margin-top:8px">${pan}</div></div>`}
   <div class="card"><b>Players (${P.length})</b>
    <div class="row" style="margin:8px 0"><label class="muted" for="adj">Adjust by</label><input id="adj" type="number" min="0" step="100" value="${adj}" style="width:100px"></div>
-   ${sorted().map(p=>`<div class="pl"><span>${nm(p)}</span><span class="row">${sc(p.score)}<button data-act="nl" data-pid="${p.id}" class="${p.naughty?"on":""}" aria-pressed="${p.naughty?"true":"false"}" aria-label="Toggle naughty list for ${esc(p.name)}">Naughty</button><button data-act="adj" data-pid="${p.id}" data-s="1" aria-label="Add to ${esc(p.name)}">＋</button><button data-act="adj" data-pid="${p.id}" data-s="-1" aria-label="Subtract from ${esc(p.name)}">−</button><button class="d" data-act="del" data-pid="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span></div>`).join("")||`<div class="muted">No players yet. Share the link and have them open “Players”.</div>`}</div>
+   ${sorted().map(p=>`<div class="pl"><span>${nm(p)}</span><span class="row">${sc(p.score)}<button data-act="nl" data-pid="${p.id}" class="${p.naughty?"on":""}" aria-pressed="${p.naughty?"true":"false"}" aria-label="Toggle naughty list for ${esc(p.name)}">Naughty</button><button data-act="adj" data-pid="${p.id}" data-s="1" aria-label="Add to ${esc(p.name)}">＋</button><button data-act="adj" data-pid="${p.id}" data-s="-1" aria-label="Subtract from ${esc(p.name)}">−</button><button data-act="sbr" data-pid="${p.id}" aria-label="Reset snowballs for ${esc(p.name)}, ${sbLeft(p)} of 2 left">❄ ${sbLeft(p)}/2 Reset</button><button class="d" data-act="del" data-pid="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span></div>`).join("")||`<div class="muted">No players yet. Share the link and have them open “Players”.</div>`}</div>
   <div class="card row"><button data-round="1" class="${S.r===1?"on":""}">Jeopardy!</button><button data-round="2" class="${S.r===2?"on":""}">Double Jeopardy!</button><button data-act="fjgo" class="${S.r===3?"on":""}" ${S.r===3?"disabled":""}>Final Jeopardy!</button><button data-act="rb">Reset board</button><button class="d" data-act="rs">Reset scores</button></div></div></div>`);
   $("adj").oninput=e=>{adj=Math.max(0,+e.target.value||0)};
 }
@@ -378,9 +488,10 @@ $("adminDyn").addEventListener("click",e=>{
   else if(d.act==="no"){pRef.doc(pid).update({score:inc(-val),buzzClue:n.cur.id+"!"});if(n.cur.dd){n.cur.ddDone=true;n.showA=true;}}
   else if(d.act==="nl"){const t=P.find(x=>x.id===pid);if(t)pRef.doc(pid).update({naughty:!t.naughty}).catch(console.error);return;}
   else if(d.act==="adj"){pRef.doc(pid).update({score:inc(+d.s*adj)});return;}
+  else if(d.act==="sbr"){pRef.doc(pid).update({sbUsed:0}).catch(console.error);return;}
   else if(d.act==="del"){pRef.doc(pid).delete();return;}
   else if(d.act==="rb"){if(!confirm("Reset the board?"))return;n.used={};n.cur=null;n.showA=false;n.dd=ddPick();clearWagers();}
-  else if(d.act==="rs"){if(!confirm("Reset all scores to $0?"))return;const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{score:0,sbUsed:0}));bt.commit();return;}
+  else if(d.act==="rs"){if(!confirm("Reset all scores to $0?"))return;const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{score:0,sbUsed:0,dnpUsed:false,dnpId:""}));bt.commit();return;}
   else if(d.act==="fjgo"){n.r=3;n.cur=null;n.showA=false;n.fj={ph:"cat",elig:P.filter(p=>p.score>0).map(p=>p.id),rev:[],showA:false,done:{}};const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{fjW:-1,fjA:"",fjL:false}));bt.commit().catch(console.error);}
   else if(d.act==="fjph"&&n.fj)n.fj.ph=d.ph;
   else if(d.act==="fjsa"&&n.fj)n.fj.showA=!n.fj.showA;
@@ -437,6 +548,8 @@ addEventListener("hashchange",render);
     if(me){const mp=P.find(p=>p.id===me.id);
       if(mp){if(!hitInit){seenHit=mp.hitId||null;hitInit=true;}
         else if(mp.hitId&&mp.hitId!==seenHit){seenHit=mp.hitId;if(S&&S.r<3)splat(mp.hitBy||"A player");}}}
+    if(dnpSeen===null){dnpSeen={};P.forEach(p=>{dnpSeen[p.id]=p.dnpId||""});}
+    else P.forEach(p=>{if(p.dnpId&&dnpSeen[p.id]!==p.dnpId){dnpSeen[p.id]=p.dnpId;disco(p.name);}});
     pLoaded=true;render();});
 })();
 </script>
