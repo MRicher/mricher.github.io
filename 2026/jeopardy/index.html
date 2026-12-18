@@ -63,6 +63,8 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 .wg input{height:100%;font-size:1.1rem;flex:1;min-width:0}
 .wg button{height:100%;white-space:nowrap}
 @media(max-width:800px){.wg{height:54px}}
+.clue .fjc{font-size:clamp(1.1rem,3.2vmin,2.2rem);font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.05em}
+.fjr{background:rgba(0,0,0,.3);border-radius:8px;padding:8px 14px;text-align:left;width:100%}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -88,7 +90,7 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 <g id="sg" style="display:none"><rect x="-30" y="108" width="180" height="62" rx="5" fill="#fff8e1" stroke="#8b5a2b" stroke-width="3"/><text x="60" y="134" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="16" fill="#7d0a1d"><tspan id="sg1" x="60"></tspan><tspan id="sg2" x="60" dy="22"></tspan></text><circle cx="-30" cy="139" r="9" fill="#fff" stroke="#d9d9d9"/><circle cx="150" cy="139" r="9" fill="#fff" stroke="#d9d9d9"/></g>
 </svg></div>
 <div class="wrap">
-  <div class="top"><h1 id="title">Holiday Jeopardy!</h1><div class="muted" id="rd"></div></div>
+  <div class="top"><h1 id="title">Holiday Jeopardy!</h1></div>
   <div id="home" class="card center"></div>
   <div id="player" hidden></div>
   <div id="admin" hidden>
@@ -106,10 +108,11 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 const FIREBASE_CONFIG={apiKey:"AIzaSyC2ZDkjc4P7tKz4y9JixeSgEimP0ovy5_0",authDomain:"holiday-jeopardy-ee678.firebaseapp.com",projectId:"holiday-jeopardy-ee678",storageBucket:"holiday-jeopardy-ee678.firebasestorage.app",messagingSenderId:"637768370594",appId:"1:637768370594:web:3c4de5bd702e796e7c0afb"};
 
 const V=[200,400,600,800,1000];
+const FJ={c:"Canadian Christmas Myths",q:"In Algonquian folklore, this fearsome winter spirit is said to haunt Canada’s snowy forests, preying on lost travellers and making hikers wish they’d stayed home.",a:"Who is the Wendigo?"};
 const rnd=n=>Math.floor(Math.random()*n);
 const ddPick=()=>({"1":"1-"+rnd(6)+"-"+(1+rnd(4)),"2":"2-"+rnd(6)+"-"+(1+rnd(4))});
 const vv=(r,i)=>V[i]*(r===2?2:1);
-const RN=r=>r===2?"Double Jeopardy!":"Jeopardy!";
+const RN=r=>r===3?"Final Jeopardy!":r===2?"Double Jeopardy!":"Jeopardy!";
 const CATS=[
 ["Holiday Movies",
 ["In Home Alone, the McCallister family accidentally leaves Kevin behind while rushing to catch a flight to this city.","What is Paris?"],
@@ -120,7 +123,7 @@ const CATS=[
 ["Festive Songs & Carols",
 ["In “The Twelve Days of Christmas,” this is the gift given on the fifth day.","What are five golden rings?"],
 ["According to “Frosty the Snowman,” what is Frosty’s nose made of?","What is a button?"],
-["Though now synonymous with Christmas, this song was originally written in 1857 for Thanksgiving.","What is Jingle Bells?"],
+["Though now synonymous with Christmas, this song was reportedly written in 1857 for Thanksgiving.","What is Jingle Bells?"],
 ["What year was Mariah Carey’s “All I Want for Christmas Is You” released?","What is 1994?"],
 ["Bing Crosby’s recording of this Irving Berlin song remains the best-selling physical single of all time.","What is “White Christmas”?"]],
 ["Global Traditions",
@@ -144,7 +147,7 @@ const CATS=[
 ["True North, Cold and Free",
 ["Like holiday lights in the sky, this colourful phenomenon is often visible across Canada’s North during winter.","What is the Aurora Borealis?"],
 ["Before hopping into a sleigh, Santa might consider this winter vehicle commonly used for travel in northern communities.","What is a snowmobile?"],
-["This territory is home to Canada’s northernmost capital city.","What is the Northwest Territories?"],
+["Yellowknife, known for its aurora viewing, is the capital of this territory.","What is the Northwest Territories?"],
 ["If Santa was looking for Canada’s tallest mountain, he’d find it in this territory.","What is Yukon?"],
 ["Like a holiday road trip without roads, many communities in this territory rely on air travel year-round because they aren’t connected to the national highway system.","What is Nunavut?"]],
 ["Season’s Eatings",
@@ -155,7 +158,7 @@ const CATS=[
 ["A staple of many French-Canadian holiday celebrations, this savoury pie is traditionally filled with minced meat and spices.","What is tourtière?"]],
 ["Word Nerds (CP Style)",
 ["CP style would change “utilize” to this simpler word.","What is use?"],
-["CP style would change “5 percent” by replacing the word with this symbol.","What is %?"],
+["CP style would change “5 percent” by spelling the word this way.","What is “per cent”?"],
 ["CP style would remove these marks from “R.C.M.P.”","What are periods?"],
 ["CP style generally avoids this overused adjective in public-sector communications: “very successful,” “very important,” “very exciting.”","What is very?"],
 ["In CP style, this title follows the same capitalization rule as “premier” and “mayor”: uppercase before a name, lowercase elsewhere.","What is prime minister?"]],
@@ -164,25 +167,25 @@ const CATS=[
 ["Established in 1885, this is the RCMP’s oldest division.","What is Depot Division?"],
 ["This division is the RCMP’s smallest provincial division by population served.","What is L Division?"],
 ["Before becoming Commissioner, Mike Duheme held this rank.","What is Deputy Commissioner?"],
-["Assistant Commissioner Macleod suggested this city’s name in 1875, using a Gaelic word meaning “clear, running water.”","What is Calgary?"]],
+["Assistant Commissioner Macleod suggested this city’s name in 1876, taken from a Scottish place name traditionally said to mean “clear, running water.”","What is Calgary?"]],
 ["Crime & Consequence",
 ["If a jury has this about someone’s guilt, they must find them not guilty.","What is reasonable doubt?"],
 ["This rule generally prevents someone from being tried twice for the same crime after a final verdict.","What is double jeopardy?"],
 ["Between 2011 and 2012, thieves stole approximately $18 million worth of this commodity from a warehouse, making it one of Canada’s most unusual large-scale thefts.","What is maple syrup?"],
 ["This crime occurs when someone secretly takes money they’ve been trusted to manage, often from their employer.","What is embezzlement?"],
-["An employee secretly holds two full-time positions, collecting overlapping pay without fulfilling both sets of work obligations.","What is double dipping?"]],
+["Critics use this two-word phrase for collecting both a pension and a salary from public funds at the same time.","What is double dipping?"]],
 ["Canadian Jingles & Slogans",
 ["This Canadian retailer turned a question about mattress shopping into one of the country’s most recognizable advertising jingles.","What is Sleep Country Canada?"],
-["This hotel comparison website became famous for its TV commercials featuring a spokesperson with noticeably large teeth.","What is Trivago?"],
-["This now-defunct Canadian furniture chain was famous for its deep-voiced jingle followed by two unmistakable musical notes.","What is United Furniture Warehouse?"],
-["This Canadian jewellery retailer became known for its enthusiastic radio commercials ending with this one-word shout.","What is “WOO!”?"],
+["Canadians famously praised this cookie brand’s namesake in ads with the line “You make good cookies!”","Who is Mr. Christie?"],
+["This now-defunct Canadian furniture chain was famous for a bass-sung jingle followed by two unmistakable “bump bump” notes.","What is United Furniture Warehouse?"],
+["For over two decades, this Canadian retailer’s Christmas ads told shoppers to “Give like Santa, save like Scrooge.”","What is Canadian Tire?"],
 ["This Canadian travel agency made its website address unforgettable through repetitive television and radio jingles.","What is iTravel2000.com?"]],
 ["Canadian Christmas",
 ["Every year, thousands of Canadian children send letters to Santa Claus using this famous Canadian postal code.","What is H0H 0H0?"],
 ["This Canadian singer released the bestselling holiday album Christmas in 2011, featuring classics such as “Holly Jolly Christmas.”","Who is Michael Bublé?"],
-["Although set in Indiana, the 1983 holiday film A Christmas Story was filmed primarily in this Canadian city.","What is Toronto?"],
-["This beloved Canadian comedy duo released a Christmas-themed version of “The Twelve Days of Christmas” in 1982, featuring gifts such as beer, back bacon and a toque.","Who are Bob and Doug McKenzie?"],
-["In 1898, this Canadian city introduced one of the earliest recorded electric Christmas light displays on a public Christmas tree.","What is Montréal?"]]
+["Although set in Indiana, the 1983 holiday film A Christmas Story shot its studio interiors and several scenes in this Canadian city.","What is Toronto?"],
+["This beloved Canadian comedy duo released a Christmas-themed version of “The Twelve Days of Christmas” in 1981, featuring gifts such as beer, back bacon and a toque.","Who are Bob and Doug McKenzie?"],
+["In 1905, this Canadian department store chain launched what became Toronto’s famous Santa Claus Parade.","What is Eaton’s?"]]
 ];
 
 const $=id=>document.getElementById(id);
@@ -217,6 +220,21 @@ function clueHTML(adm){
   const w=pl&&pl.wagerClue===c.id?pl.wager:0,meta=c.dd?`${esc(k[0])} — Daily Double, wager ${fmt(w)}`:`${esc(k[0])} for ${fmt(vv(S.r,c.i))}`;
   return `<div class="clue"><div class="meta">${meta}</div><div class="q">${esc(q)}</div><div class="a${pub?"":" ho"}">${pub||adm?esc(a):""}</div>${adm&&!pub?`<div class="tag">Answer visible to host only</div>`:""}</div>`;
 }
+function finalHTML(adm){
+  const f=S.fj||{ph:"cat",rev:[],elig:[],done:{}},ph=f.ph;
+  let b=`<div class="dd">Final Jeopardy!</div><div class="fjc">${esc(FJ.c)}</div>`;
+  if(ph==="cat")b+=`<div class="q">Get ready…</div>`;
+  if(ph==="wager")b+=`<div class="q">Place your wagers</div>`;
+  if(ph==="clue"||ph==="reveal")b+=`<div class="q">${esc(FJ.q)}</div>`;
+  if(ph==="clue"&&adm)b+=`<div class="tag">Host only: ${esc(FJ.a)}</div>`;
+  if(ph==="reveal"){
+    b+=`<div class="a${f.showA?"":" ho"}">${f.showA||adm?esc(FJ.a):""}</div>${adm&&!f.showA?`<div class="tag">Answer visible to host only</div>`:""}`;
+    b+=f.rev.map(id=>{const p=P.find(x=>x.id===id);if(!p)return "";const w=p.fjW>=0?p.fjW:0,d=f.done[id];
+      return `<div class="fjr"><b>${esc(p.name)}</b>: “${esc(p.fjA||"(no answer)")}” <span class="sc">wagered ${fmt(w)}</span>${d?(d===1?" ✓ Correct":" ✗ Incorrect"):""}</div>`}).join("");
+  }
+  return `<div class="clue">${b}</div>`;
+}
+function stageHTML(adm){return S.r===3?finalHTML(adm):boardHTML(adm)+clueHTML(adm);}
 function buzzers(){return P.filter(p=>S.cur&&p.buzzClue===S.cur.id).sort((a,b)=>(a.buzzAt?a.buzzAt.toMillis():9e15)-(b.buzzAt?b.buzzAt.toMillis():9e15));}
 function keepScroll(el,sel,html){const o=el.querySelector(sel),st=o?o.scrollTop:0;el.innerHTML=html;const n=el.querySelector(sel);if(n)n.scrollTop=st;}
 
@@ -231,12 +249,25 @@ function renderPlayer(){
   const mine=P.find(p=>p.id===me.id)||{score:0};
   const clueId=S.cur&&S.cur.id,buzzed=mine.buzzClue&&clueId&&mine.buzzClue.startsWith(clueId),dd=S.cur&&S.cur.dd,myDD=dd&&S.cur.ddp===me.id&&!S.cur.ddShow,locked=myDD&&mine.wagerClue===clueId,open=S.cur&&!S.showA&&!dd,mx=Math.max(mine.score||0,vv(S.r,4));
   const w0=$("wg"),wv=w0?w0.value:"",wf=!!w0&&document.activeElement===w0;
-  const bzHTML=myDD&&!locked?`<div class="wg"><input id="wg" type="number" inputmode="numeric" min="5" max="${mx}" placeholder="Wager 5 to ${mx}" aria-label="Your wager"><button class="p" id="wgb">Wager</button></div>`:`<button class="buzz p" id="buzz" ${open&&!buzzed?"":"disabled"}>${locked?"Wager locked: "+fmt(mine.wager):buzzed?"Buzzed in!":"BUZZ"}</button>`;
-  keepScroll(el,".sb",`<div class="pgrid"><div class="stage">${boardHTML(false)}${clueHTML(false)}</div>
+  const fj=S.r===3&&S.fj,fel=!!fj&&fj.elig.includes(me.id),mxf=Math.max(0,mine.score||0);
+  const w1=$("fa"),wav=w1?w1.value:"",waf=!!w1&&document.activeElement===w1;
+  let fjBuzz="";
+  if(fj){
+    const dbtn=t=>`<button class="buzz p" disabled>${t}</button>`;
+    if(!fel)fjBuzz=dbtn(fj.ph==="cat"?"Final Jeopardy!":"Sitting this one out");
+    else if(fj.ph==="wager")fjBuzz=mine.fjW>=0?dbtn("Wager locked: "+fmt(mine.fjW)):`<div class="wg"><input id="wg" type="number" inputmode="numeric" min="0" max="${mxf}" placeholder="Wager 0 to ${mxf}" aria-label="Final Jeopardy wager"><button class="p" id="fwb">Wager</button></div>`;
+    else if(fj.ph==="clue")fjBuzz=mine.fjL?dbtn("Answer locked"):`<div class="wg"><input id="fa" type="text" maxlength="100" placeholder="Your answer" aria-label="Your Final Jeopardy answer"><button class="p" id="fab">Lock in</button></div>`;
+    else fjBuzz=dbtn("Final Jeopardy!");
+  }
+  const bzHTML=fj?fjBuzz:myDD&&!locked?`<div class="wg"><input id="wg" type="number" inputmode="numeric" min="5" max="${mx}" placeholder="Wager 5 to ${mx}" aria-label="Your wager"><button class="p" id="wgb">Wager</button></div>`:`<button class="buzz p" id="buzz" ${open&&!buzzed?"":"disabled"}>${locked?"Wager locked: "+fmt(mine.wager):buzzed?"Buzzed in!":"BUZZ"}</button>`;
+  keepScroll(el,".sb",`<div class="pgrid"><div class="stage">${stageHTML(false)}</div>
   <div class="side"><div class="card row" style="justify-content:space-between"><b>${esc(me.name)}</b>${sc(mine.score||0)}</div>
   ${bzHTML}
   <div class="card sb"><b>Scoreboard</b>${sorted().map(p=>`<div class="pl"><span>${esc(p.name)}${p.id===me.id?" (you)":""}</span>${sc(p.score)}</div>`).join("")}</div></div></div>`);
   if($("wg")){$("wg").value=wv;if(wf)$("wg").focus();}
+  if($("fa")){$("fa").value=wav;if(waf)$("fa").focus();}
+  if($("fwb"))$("fwb").onclick=()=>{const raw=$("wg").value,v=Math.floor(+raw);if(raw===""||!(v>=0&&v<=mxf)){$("wg").value="";$("wg").placeholder="Enter 0 to "+mxf;return;}pRef.doc(me.id).update({fjW:v}).catch(console.error);};
+  if($("fab"))$("fab").onclick=()=>{const t=$("fa").value.trim().slice(0,100);if(!t)return;pRef.doc(me.id).update({fjA:t,fjL:true}).catch(console.error);};
   if($("wgb"))$("wgb").onclick=()=>{const v=Math.floor(+$("wg").value);if(!(v>=5&&v<=mx)){$("wg").value="";$("wg").placeholder="Enter 5 to "+mx;return;}pRef.doc(me.id).update({wager:v,wagerClue:clueId}).catch(console.error);};
   if($("buzz"))$("buzz").onclick=()=>pRef.doc(me.id).update({buzzClue:clueId,buzzAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(console.error);
 }
@@ -254,24 +285,31 @@ function renderAdmin(){
   if(!S){el.innerHTML=note("Connecting…");return;}
   if(document.activeElement&&["adj","adw"].includes(document.activeElement.id))return;
   const cur=S.cur,bz=buzzers(),dis=cur?"":"disabled",dd=cur&&cur.dd,dp=dd&&cur.ddp?P.find(p=>p.id===cur.ddp):null,wg=dp&&dp.wagerClue===cur.id?dp.wager:null,val=cur?(dd?(wg||0):vv(S.r,cur.i)):0;
+  const fjf=S.fj||{ph:"cat",elig:[],rev:[],done:{}},fel=fjf.elig.map(id=>P.find(x=>x.id===id)).filter(Boolean),fw=x=>x.fjW>=0?x.fjW:0;
+  let fjb="";
+  if(fjf.ph==="cat")fjb=`<div class="muted">The category is on every screen. ${fel.length} eligible player(s): only players with money can play.</div><div class="row" style="margin-top:8px"><button class="p" data-act="fjph" data-ph="wager">Open wagers</button></div>`;
+  else if(fjf.ph==="wager")fjb=`<div class="bz">${fel.map(x=>`<div class="pl"><span>${esc(x.name)}</span><span class="sc">${x.fjW>=0?fmt(x.fjW):"waiting…"}</span></div>`).join("")||`<div class="muted">Nobody has money to play.</div>`}</div><div class="row" style="margin-top:8px"><button class="p" data-act="fjph" data-ph="clue">Show clue</button></div>`;
+  else if(fjf.ph==="clue")fjb=`<div class="bz">${fel.map(x=>`<div class="pl"><span>${esc(x.name)}</span><span class="sc">${x.fjL?"✓ locked":"typing…"}</span></div>`).join("")}</div><div class="row" style="margin-top:8px"><button class="p" data-act="fjph" data-ph="reveal">Stop and reveal</button></div>`;
+  else fjb=`<div class="row"><button class="p" data-act="fjsa">${fjf.showA?"Hide correct answer":"Show correct answer"}</button></div><div class="bz">${fel.map(x=>{const rv=fjf.rev.includes(x.id),dn=fjf.done[x.id];return `<div class="pl"><span>${esc(x.name)}<br><span class="muted">${esc(x.fjA||"(no answer)")} · ${fmt(fw(x))}</span></span><span class="row">${rv?`<button class="ok" data-act="fjok" data-pid="${x.id}" ${dn?"disabled":""}>+${fmt(fw(x))}</button><button class="no" data-act="fjno" data-pid="${x.id}" ${dn?"disabled":""}>−${fmt(fw(x))}</button>`:`<button class="p" data-act="fjrev" data-pid="${x.id}">Reveal</button>`}</span></div>`}).join("")}</div>`;
+  const fjPanel=`<div class="card"><b>Final Jeopardy!</b><div style="margin-top:8px">${fjb}</div></div>`;
   let pan;
   if(!cur)pan=`<b>Buzzed in</b><div class="bz"><div class="muted">Open a clue to start.</div></div>`;
   else if(dd&&!cur.ddp)pan=`<b>Daily Double! Who is playing?</b><div class="bz">${sorted().map(p=>`<div class="pl"><span>${esc(p.name)}</span><button class="p" data-act="ddp" data-pid="${p.id}">Select</button></div>`).join("")||`<div class="muted">No players yet.</div>`}</div>`;
   else if(dd)pan=`<b>Daily Double: ${esc(dp?dp.name:"player")}</b><div class="bz"><div class="pl"><span>Wager</span><span class="sc">${wg!==null?fmt(wg):"waiting…"}</span></div><div class="row"><input id="adw" type="number" min="5" placeholder="Set wager" aria-label="Set wager for player" style="width:120px"><button data-act="ddw">Set</button><button class="p" data-act="ddshow" ${wg!==null&&!cur.ddShow?"":"disabled"}>Reveal clue</button></div><div class="pl"><span>Result</span><span class="row"><button class="ok" data-act="ok" data-pid="${cur.ddp}" ${cur.ddShow&&!cur.ddDone&&wg?"":"disabled"}>+${fmt(val)}</button><button class="no" data-act="no" data-pid="${cur.ddp}" ${cur.ddShow&&!cur.ddDone&&wg?"":"disabled"}>−${fmt(val)}</button></span></div></div>`;
   else pan=`<b>Buzzed in</b><div class="bz">${bz.length?bz.map((p,k)=>`<div class="pl"><span>${k+1}. ${esc(p.name)}</span><span class="row"><button class="ok" data-act="ok" data-pid="${p.id}">+${fmt(val)}</button><button class="no" data-act="no" data-pid="${p.id}">−${fmt(val)}</button></span></div>`).join(""):`<div class="muted">Nobody yet.</div>`}</div>`;
-  keepScroll(el,".side",`<div class="agrid"><div class="stage">${boardHTML(true)}${clueHTML(true)}</div><div class="side">
-  <div class="card"><div class="row"><button class="p" data-act="showA" ${dis}>${S.showA?"Hide answer from players":"Show answer to players"}</button></div>
+  keepScroll(el,".side",`<div class="agrid"><div class="stage">${stageHTML(true)}</div><div class="side">
+  ${S.r===3?fjPanel:`<div class="card"><div class="row"><button class="p" data-act="showA" ${dis}>${S.showA?"Hide answer from players":"Show answer to players"}</button></div>
    <div class="row" style="margin-top:6px"><button data-act="close" ${dis}>Close clue (used)</button><button data-act="back" ${dis}>Back to board</button></div>
-   <div style="margin-top:8px">${pan}</div></div>
+   <div style="margin-top:8px">${pan}</div></div>`}
   <div class="card"><b>Players (${P.length})</b>
    <div class="row" style="margin:8px 0"><label class="muted" for="adj">Adjust by</label><input id="adj" type="number" min="0" step="100" value="${adj}" style="width:100px"></div>
    ${sorted().map(p=>`<div class="pl"><span>${esc(p.name)}</span><span class="row">${sc(p.score)}<button data-act="adj" data-pid="${p.id}" data-s="1" aria-label="Add to ${esc(p.name)}">＋</button><button data-act="adj" data-pid="${p.id}" data-s="-1" aria-label="Subtract from ${esc(p.name)}">−</button><button class="d" data-act="del" data-pid="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span></div>`).join("")||`<div class="muted">No players yet. Share the link and have them open “Players”.</div>`}</div>
-  <div class="card row"><button data-round="1" class="${S.r===1?"on":""}">Jeopardy!</button><button data-round="2" class="${S.r===2?"on":""}">Double Jeopardy!</button><button data-act="rb">Reset board</button><button class="d" data-act="rs">Reset scores</button></div></div></div>`);
+  <div class="card row"><button data-round="1" class="${S.r===1?"on":""}">Jeopardy!</button><button data-round="2" class="${S.r===2?"on":""}">Double Jeopardy!</button><button data-act="fjgo" class="${S.r===3?"on":""}" ${S.r===3?"disabled":""}>Final Jeopardy!</button><button data-act="rb">Reset board</button><button class="d" data-act="rs">Reset scores</button></div></div></div>`);
   $("adj").oninput=e=>{adj=Math.max(0,+e.target.value||0)};
 }
 
 function render(){
-  const v=view();$("rd").textContent=S&&v!=="home"?RN(S.r):"";$("home").hidden=v!=="home";$("player").hidden=v!=="player";$("admin").hidden=v!=="admin";
+  const v=view();$("home").hidden=v!=="home";$("player").hidden=v!=="player";$("admin").hidden=v!=="admin";
   if(v==="home")$("home").innerHTML=`<h2>Choose your screen</h2><div class="row"><button class="p" id="goA">Host (admin)</button><button id="goP">Players</button></div>`,
     $("goA").onclick=()=>location.hash="admin",$("goP").onclick=()=>location.hash="player";
   if(v==="player")renderPlayer();
@@ -295,6 +333,11 @@ $("adminDyn").addEventListener("click",e=>{
   else if(d.act==="del"){pRef.doc(pid).delete();return;}
   else if(d.act==="rb"){if(!confirm("Reset the board?"))return;n.used={};n.cur=null;n.showA=false;n.dd=ddPick();clearWagers();}
   else if(d.act==="rs"){if(!confirm("Reset all scores to $0?"))return;const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{score:0}));bt.commit();return;}
+  else if(d.act==="fjgo"){n.r=3;n.cur=null;n.showA=false;n.fj={ph:"cat",elig:P.filter(p=>p.score>0).map(p=>p.id),rev:[],showA:false,done:{}};const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{fjW:-1,fjA:"",fjL:false}));bt.commit().catch(console.error);}
+  else if(d.act==="fjph"&&n.fj)n.fj.ph=d.ph;
+  else if(d.act==="fjsa"&&n.fj)n.fj.showA=!n.fj.showA;
+  else if(d.act==="fjrev"&&n.fj){if(!n.fj.rev.includes(pid))n.fj.rev.push(pid);}
+  else if((d.act==="fjok"||d.act==="fjno")&&n.fj){if(n.fj.done[pid])return;const fp=P.find(p=>p.id===pid),w=fp&&fp.fjW>=0?fp.fjW:0;pRef.doc(pid).update({score:inc(d.act==="fjok"?w:-w)});n.fj.done[pid]=d.act==="fjok"?1:-1;}
   else return;
   save(n);
 });
@@ -308,13 +351,14 @@ function elfPeek(){
     ELF.classList.toggle("sign",sign);
     $("mt").style.display=sign?"none":"";$("sg").style.display=sign?"":"none";
     if(sign){const m=MSGS[Math.floor(Math.random()*MSGS.length)];$("sg1").textContent=m[0];$("sg2").textContent=m[1];}
-    const shown=sign?1.12:.62,hold=sign?5200:3200;
+    const side90=sd.r===90||sd.r===-90,shown=sign?(side90?.75:1.12):.62,hid=sign&&side90?-1.3:0,hold=sign?5200:3200;
+    $("sg").setAttribute("transform",!sign||sd.r===0?"":side90?`translate(0,-235) rotate(${-sd.r} 60 139)`:"rotate(180 60 139)");
     ELF.style.transition="none";
     ELF.style.left=typeof sd.l==="function"?sd.l(p):sd.l;
     ELF.style.top=typeof sd.t==="function"?sd.t(p):sd.t;
-    ELF.style.transform=elfPose(sd.r,0);ELF.style.display="block";void ELF.offsetWidth;
+    ELF.style.transform=elfPose(sd.r,hid);ELF.style.display="block";void ELF.offsetWidth;
     ELF.style.transition="transform .8s cubic-bezier(.2,1.3,.4,1)";ELF.style.transform=elfPose(sd.r,shown);
-    setTimeout(()=>{ELF.style.transition="transform .6s ease-in";ELF.style.transform=elfPose(sd.r,0)},hold);
+    setTimeout(()=>{ELF.style.transition="transform .6s ease-in";ELF.style.transform=elfPose(sd.r,hid)},hold);
     setTimeout(()=>{ELF.style.display="none"},hold+800);
   }
   setTimeout(elfPeek,12000+Math.random()*16000);
