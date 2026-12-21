@@ -27,6 +27,7 @@ input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;b
 .center{text-align:center;padding:36px 10px}.center .row{justify-content:center;margin-top:16px}
 #home{flex:none}
 #player{flex:1;min-height:0}
+#spectator{flex:1;min-height:0}
 #admin:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 #adminDyn{flex:1;min-height:0}
 #login:not([hidden]){display:grid;gap:10px;max-width:420px}
@@ -171,6 +172,7 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
   <div class="top"><h1 id="title">Holiday Jeopardy!</h1></div>
   <div id="home" class="card center"></div>
   <div id="player" hidden></div>
+  <div id="spectator" hidden></div>
   <div id="admin" hidden>
     <div id="login" class="card" hidden>
       <b>Host sign-in</b>
@@ -272,7 +274,7 @@ const fmt=n=>(n<0?"−":"")+"$"+Math.abs(n).toLocaleString("en-CA");
 const newState=()=>({r:1,used:{},cur:null,showA:false,dd:ddPick()});
 let S=null,P=[],pLoaded=false,sRef=null,pRef=null,canEdit=false,status="conn",adj=200,me=null;
 try{me=JSON.parse(localStorage.getItem("jp_me"))}catch(e){}
-const view=()=>location.hash==="#admin"?"admin":location.hash==="#player"?"player":"home";
+const view=()=>location.hash==="#admin"?"admin":location.hash==="#player"?"player":location.hash==="#spectator"?"spectator":"home";
 const inc=n=>firebase.firestore.FieldValue.increment(n);
 const clone=()=>{const n=JSON.parse(JSON.stringify(S));if(!n.dd)n.dd=ddPick();return n};
 function clearWagers(){const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{wager:0,wagerClue:""}));bt.commit().catch(console.error);}
@@ -361,6 +363,12 @@ function renderPlayer(){
   if($("wgb"))$("wgb").onclick=()=>{const v=Math.floor(+$("wg").value);if(!(v>=5&&v<=mx)){$("wg").value="";$("wg").placeholder="Enter 5 to "+mx;return;}pRef.doc(me.id).update({wager:v,wagerClue:clueId}).catch(console.error);};
   if($("buzz"))$("buzz").onclick=()=>Date.now()<frozenUntil?0:pRef.doc(me.id).update({buzzClue:clueId,buzzAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(console.error);
 }
+function renderSpectator(){
+  const el=$("spectator");
+  if(!S){el.innerHTML=note(status==="nodb"?"Live sync is unavailable. Check the Firebase config at the top of the script.":status==="wait"?"Waiting for the host to start the game…":"Connecting…");return;}
+  keepScroll(el,".sb",`<div class="pgrid"><div class="stage">${stageHTML(false)}</div>
+  <div class="side"><div class="card sb"><b>Scoreboard</b>${sorted().map(p=>`<div class="pl"><span>${nm(p)}</span>${sc(p.score)}</div>`).join("")||`<div class="muted">No players yet.</div>`}</div></div></div>`);
+}
 const SB=2;let frozenUntil=0,seenHit=null,hitInit=false,tOut=null,tThaw=null;
 const sbLeft=p=>Math.max(0,SB-(p.sbUsed||0));
 function splat(by){
@@ -383,7 +391,7 @@ $("player").addEventListener("click",e=>{
   bt.commit().catch(console.error);
 });
 let dnpSeen=null,dQ=[],dBusy=false;
-function disco(name){dQ.push(name);if(!dBusy)nextDisco();}
+function disco(name){if(view()==="spectator")return;dQ.push(name);if(!dBusy)nextDisco();}
 function nextDisco(){
   const name=dQ.shift();if(name===undefined){dBusy=false;return;}
   dBusy=true;
@@ -445,10 +453,13 @@ function renderAdmin(){
 }
 
 function render(){
-  const v=view();$("home").hidden=v!=="home";$("player").hidden=v!=="player";$("admin").hidden=v!=="admin";
-  if(v==="home")$("home").innerHTML=`<h2>Choose your screen</h2><div class="row"><button class="p" id="goA">Host (admin)</button><button id="goP">Players</button></div>`,
-    $("goA").onclick=()=>location.hash="admin",$("goP").onclick=()=>location.hash="player";
+  const v=view();$("home").hidden=v!=="home";$("player").hidden=v!=="player";$("spectator").hidden=v!=="spectator";$("admin").hidden=v!=="admin";
+  if(v==="home"){
+    $("home").innerHTML=`<h2>Choose your screen</h2><div class="row"><button class="p" id="goA">Host (admin)</button><button id="goP">Players</button><button id="goS">Spectator</button></div>`;
+    $("goA").onclick=()=>location.hash="admin";$("goP").onclick=()=>location.hash="player";$("goS").onclick=()=>location.hash="spectator";
+  }
   if(v==="player")renderPlayer();
+  if(v==="spectator")renderSpectator();
   if(v==="admin")renderAdmin();
 }
 
@@ -526,7 +537,7 @@ addEventListener("hashchange",render);
       else if(seenMe||!pLoaded){me=null;seenMe=false;try{localStorage.removeItem("jp_me")}catch(e){}}}
     if(me){const mp=P.find(p=>p.id===me.id);
       if(mp){if(!hitInit){seenHit=mp.hitId||null;hitInit=true;}
-        else if(mp.hitId&&mp.hitId!==seenHit){seenHit=mp.hitId;if(S&&S.r<3)splat(mp.hitBy||"A player");}}}
+        else if(mp.hitId&&mp.hitId!==seenHit){seenHit=mp.hitId;if(S&&S.r<3&&view()==="player")splat(mp.hitBy||"A player");}}}
     if(dnpSeen===null){dnpSeen={};P.forEach(p=>{dnpSeen[p.id]=p.dnpId||""});}
     else s.docChanges().forEach(ch=>{const id=ch.doc.id,pl=P.find(x=>x.id===id);
       if(ch.type==="removed"){delete dnpSeen[id];return;}
