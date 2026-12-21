@@ -93,6 +93,13 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 @keyframes ieex{0%,9%{opacity:0}11%,22%{opacity:1}24%,100%{opacity:0}}
 @keyframes ie1{0%{left:50%;top:55%;transform:translate(-50%,-50%) rotate(-90deg)}8%{left:50%;top:38%;transform:translate(-50%,-50%) rotate(-30deg)}14%,22%{left:50%;top:55%;transform:translate(-50%,-50%) rotate(0)}44%{left:-25%;top:55%;transform:translate(-50%,-50%) rotate(0);opacity:1}44.1%,100%{left:-25%;top:55%;opacity:0;transform:translate(-50%,-50%)}}
 @keyframes ie2{0%,50%{transform:translateX(-105%)}86%{transform:translateX(0)}90%{transform:translateX(-1.5%)}94%,100%{transform:translateX(0)}}
+#pick{position:fixed;inset:0;z-index:9;pointer-events:none;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);text-align:center}
+#pick.on{display:flex}
+#pick .pk{background:var(--card);border:3px solid var(--gold);border-radius:16px;padding:4vmin 6vmin;max-width:92vw}
+#pick small{display:block;color:var(--gold);font-weight:800;font-size:clamp(1rem,3vmin,1.8rem);text-transform:uppercase;letter-spacing:.06em}
+#pick b{display:block;margin-top:1.5vmin;font-size:clamp(1.8rem,8vmin,5rem);overflow-wrap:anywhere}
+#pick.done b{color:var(--gold);animation:pkpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pkpop{from{transform:scale(.6)}to{transform:scale(1)}}
 #splat{position:fixed;inset:0;z-index:7;pointer-events:none;display:none;overflow:hidden}
 #splat.on{display:block}
 #splat.out{opacity:0;transition:opacity .5s}
@@ -188,6 +195,7 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 <g id="sg" style="display:none"><rect x="-30" y="108" width="180" height="62" rx="5" fill="#fff8e1" stroke="#8b5a2b" stroke-width="3"/><text x="60" y="134" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="16" fill="#7d0a1d"><tspan id="sg1" x="60"></tspan><tspan id="sg2" x="60" dy="22"></tspan></text><circle cx="-30" cy="139" r="9" fill="#fff" stroke="#d9d9d9"/><circle cx="150" cy="139" r="9" fill="#fff" stroke="#d9d9d9"/></g>
 </svg></div>
 <div id="splat" role="status"></div>
+<div id="pick" role="status"><div class="pk"><small id="pkMsg">Who goes first?</small><b id="pkName"></b></div></div>
 <div id="disco">
   <div class="lights"></div>
   <div class="floor"></div>
@@ -301,7 +309,7 @@ const CATS=[
 ["A staple of many French-Canadian holiday celebrations, this savoury pie is traditionally filled with minced meat and spices.","What is tourtière?"]],
 ["Word Nerds (CP Style)",
 ["CP style would change “utilize” to this simpler word.","What is use?"],
-["CP style would change “5%” by spelling the word this way.","What is “per cent”?"],
+["CP style would change “5 percent” by spelling the word this way.","What is “per cent”?"],
 ["CP style would remove these marks from “R.C.M.P.”","What are periods?"],
 ["CP style generally avoids this overused adjective in public-sector communications: “very successful,” “very important,” “very exciting.”","What is very?"],
 ["In CP style, this title follows the same capitalization rule as “premier” and “mayor”: uppercase before a name, lowercase elsewhere.","What is prime minister?"]],
@@ -344,7 +352,7 @@ function clearWagers(){const bt=firebase.firestore().batch();P.forEach(p=>bt.upd
 function save(n){S=n;render();if(sRef)sRef.set({s:JSON.stringify(S)}).catch(console.error);}
 const note=t=>`<div class="card muted">${t}</div>`;
 const sc=n=>`<span class="sc ${n<0?"neg":""}">${fmt(n)}</span>`;
-const nm=p=>esc(p.name)+(p.naughty?` <span class="nl">Naughty list</span>`:"");
+const nm=p=>esc(p.name)+(p.naughty?` <span class="nl">Naughty list</span>`:"")+(S&&S.first&&S.first.id===p.id?` <span class="nl" style="background:var(--gold);color:#2a1a00;border-color:var(--gold)">Goes first</span>`:"");
 const sorted=()=>P.slice().sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
 const roundCats=()=>CATS.slice((S.r-1)*6,S.r*6);
 
@@ -426,7 +434,7 @@ function renderPlayer(){
   <div class="side"><div class="card row" style="justify-content:space-between"><b>${nm({name:me.name,naughty:mine.naughty})}</b>${sc(mine.score||0)}</div>
   ${bzHTML}
   <button class="d" id="dnp" style="flex:none;padding:8px 12px;font-weight:700;letter-spacing:.06em" ${dnpU?"disabled":""}>${dnpU?"You pressed it!":dnpErr?"Couldn’t send ("+esc(dnpErr)+"). Tap to retry":"DO NOT PRESS"}</button>
-  <div class="card sb"><b>Scoreboard</b><div class="muted">${S.r<3?"Icicles left: "+sbl+" of 2":"Icicles are for rounds 1 and 2 only"}</div>${sorted().map(p=>`<div class="pl"><span>${nm(p)}${p.id===me.id?" (you)":""}</span><span class="row">${sc(p.score)}${canT&&p.id!==me.id?`<button data-sb="${p.id}" aria-label="Throw an icicle at ${esc(p.name)}" style="padding:5px 9px">❄ Throw</button>`:""}</span></div>`).join("")}</div></div></div>`);
+  <div class="card sb"><b>Scoreboard</b><div class="muted">${S.r<3?"Snowballs left: "+sbl+" of 2":"Snowballs are for rounds 1 and 2 only"}</div>${sorted().map(p=>`<div class="pl"><span>${nm(p)}${p.id===me.id?" (you)":""}</span><span class="row">${sc(p.score)}${canT&&p.id!==me.id?`<button data-sb="${p.id}" aria-label="Throw a snowball at ${esc(p.name)}" style="padding:5px 9px">❄ Throw</button>`:""}</span></div>`).join("")}</div></div></div>`);
   if($("wg")){$("wg").value=wv;if(wf)$("wg").focus();}
   if($("fa")){$("fa").value=wav;if(waf)$("fa").focus();}
   if($("fwb"))$("fwb").onclick=()=>{const raw=$("wg").value,v=Math.floor(+raw);if(raw===""||!(v>=0&&v<=mxf)){$("wg").value="";$("wg").placeholder="Enter 0 to "+mxf;return;}pRef.doc(me.id).update({fjW:v}).catch(console.error);};
@@ -445,7 +453,7 @@ const sbLeft=p=>Math.max(0,SB-(p.sbUsed||0));
 function splat(by,victim){
   const el=$("splat");let h="";
   for(let i=0;i<9;i++){const s=60+rnd(120);h+=`<div class="b" style="left:${rnd(90)}%;top:${rnd(90)}%;width:${s}px;height:${Math.round(s*(.8+Math.random()*.4))}px;animation-delay:${i*40}ms"></div>`}
-  h+=victim?`<div class="msg">❄ ${esc(victim)} got hit! ❄<small>${esc(by)} threw an icicle</small></div>`:`<div class="msg">❄ Frozen! ❄<small>${esc(by)} hit you with an icicle</small></div>`;
+  h+=victim?`<div class="msg">❄ ${esc(victim)} got hit! ❄<small>${esc(by)} threw a snowball</small></div>`:`<div class="msg">❄ Frozen! ❄<small>${esc(by)} hit you with a snowball</small></div>`;
   el.innerHTML=h;el.className="on";
   if(!victim)frozenUntil=Date.now()+5000;
   clearTimeout(tOut);clearTimeout(tThaw);
@@ -473,6 +481,18 @@ function nextDisco(){
   el.className="on";
   setTimeout(()=>{el.className="on out"},9500);
   setTimeout(()=>{el.className="";nextDisco()},10000);
+}
+let pkT=null;
+function startPick(f){
+  const names=P.map(p=>p.name);if(!names.length)return;
+  const el=$("pick"),nE=$("pkName"),mE=$("pkMsg");clearTimeout(pkT);
+  el.className="on";mE.textContent="Who goes first?";
+  let i=Math.floor(Math.random()*names.length),step=0;
+  const tick=()=>{
+    if(step>=18){nE.textContent=f.name;el.className="on done";mE.textContent="🎄 Goes first!";pkT=setTimeout(()=>{el.className=""},5000);return;}
+    nE.textContent=names[i++%names.length];step++;pkT=setTimeout(tick,70+step*step*.9);
+  };
+  tick();
 }
 function pressDnp(){
   if(dnpBusy||!me||!pRef)return;
@@ -526,8 +546,8 @@ function renderAdmin(){
    <div style="margin-top:8px">${pan}</div></div>`}
   <div class="card"><b>Players (${P.length})</b>
    <div class="row" style="margin:8px 0"><label class="muted" for="adj">Adjust by</label><input id="adj" type="number" min="0" step="100" value="${adj}" style="width:100px"></div>
-   ${sorted().map(p=>`<div class="pl"><span>${nm(p)}</span><span class="row">${sc(p.score)}<button data-act="nl" data-pid="${p.id}" class="${p.naughty?"on":""}" aria-pressed="${p.naughty?"true":"false"}" aria-label="Toggle naughty list for ${esc(p.name)}">Naughty</button><button data-act="adj" data-pid="${p.id}" data-s="1" aria-label="Add to ${esc(p.name)}">＋</button><button data-act="adj" data-pid="${p.id}" data-s="-1" aria-label="Subtract from ${esc(p.name)}">−</button><button data-act="sbr" data-pid="${p.id}" aria-label="Reset icicles for ${esc(p.name)}, ${sbLeft(p)} of 2 left">❄ ${sbLeft(p)}/2 Reset</button><button class="d" data-act="del" data-pid="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span></div>`).join("")||`<div class="muted">No players yet. Share the link and have them open “Players”.</div>`}</div>
-  <div class="card row"><button data-round="1" class="${S.r===1?"on":""}">Jeopardy!</button><button data-round="2" class="${S.r===2?"on":""}">Double Jeopardy!</button><button data-act="fjgo" class="${S.r===3?"on":""}" ${S.r===3?"disabled":""}>Final Jeopardy!</button><button data-act="rb">Reset board</button><button class="d" data-act="rs">Reset scores</button></div></div></div>`);
+   ${sorted().map(p=>`<div class="pl"><span>${nm(p)}</span><span class="row">${sc(p.score)}<button data-act="nl" data-pid="${p.id}" class="${p.naughty?"on":""}" aria-pressed="${p.naughty?"true":"false"}" aria-label="Toggle naughty list for ${esc(p.name)}">Naughty</button><button data-act="adj" data-pid="${p.id}" data-s="1" aria-label="Add to ${esc(p.name)}">＋</button><button data-act="adj" data-pid="${p.id}" data-s="-1" aria-label="Subtract from ${esc(p.name)}">−</button><button data-act="sbr" data-pid="${p.id}" aria-label="Reset snowballs for ${esc(p.name)}, ${sbLeft(p)} of 2 left">❄ ${sbLeft(p)}/2 Reset</button><button class="d" data-act="del" data-pid="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span></div>`).join("")||`<div class="muted">No players yet. Share the link and have them open “Players”.</div>`}</div>
+  <div class="card row"><button data-round="1" class="${S.r===1?"on":""}">Jeopardy!</button><button data-round="2" class="${S.r===2?"on":""}">Double Jeopardy!</button><button data-act="fjgo" class="${S.r===3?"on":""}" ${S.r===3?"disabled":""}>Final Jeopardy!</button><button data-act="pick">🎲 Pick first player</button><button data-act="rb">Reset board</button><button class="d" data-act="rs">Reset scores</button></div></div></div>`);
   $("adj").oninput=e=>{adj=Math.max(0,+e.target.value||0)};
 }
 
@@ -548,6 +568,7 @@ $("adminDyn").addEventListener("click",e=>{
   if(d.c!==undefined){const id=n.r+"-"+d.c+"-"+d.i,dd=!!(n.dd&&n.dd[n.r]===id);n.cur={c:+d.c,i:+d.i,id,dd,ddp:"",ddShow:false,ddDone:false};n.showA=false;if(dd)clearWagers();}
   else if(d.round){n.r=+d.round;n.cur=null;n.showA=false;}
   else if(d.act==="showboard"){n.bs=true;n.anim=1;introT0=Date.now();setTimeout(render,INTRO*1000+150);}
+  else if(d.act==="pick"){if(!P.length)return;const w=P[rnd(P.length)];n.first={id:w.id,name:w.name,t:Date.now()};startPick(n.first);}
   else if(d.act==="showA")n.showA=!n.showA;
   else if(d.act==="close"){n.used[n.cur.id]=1;n.cur=null;n.showA=false;}
   else if(d.act==="back"){n.cur=null;n.showA=false;}
@@ -560,7 +581,7 @@ $("adminDyn").addEventListener("click",e=>{
   else if(d.act==="adj"){pRef.doc(pid).update({score:inc(+d.s*adj)});return;}
   else if(d.act==="sbr"){pRef.doc(pid).update({sbUsed:0}).catch(console.error);return;}
   else if(d.act==="del"){pRef.doc(pid).delete();return;}
-  else if(d.act==="rb"){if(!confirm("Reset the board?"))return;n.used={};n.cur=null;n.showA=false;n.dd=ddPick();n.bs=false;n.anim=0;introT0=0;clearWagers();}
+  else if(d.act==="rb"){if(!confirm("Reset the board?"))return;n.used={};n.cur=null;n.showA=false;n.dd=ddPick();n.bs=false;n.anim=0;n.first=null;introT0=0;clearWagers();}
   else if(d.act==="rs"){if(!confirm("Reset all scores to $0?"))return;const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{score:0,sbUsed:0,dnpUsed:false,dnpId:""}));bt.commit();return;}
   else if(d.act==="fjgo"){n.r=3;n.cur=null;n.showA=false;n.fj={ph:"cat",elig:P.filter(p=>p.score>0).map(p=>p.id),rev:[],showA:false,done:{}};const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{fjW:-1,fjA:"",fjL:false}));bt.commit().catch(console.error);}
   else if(d.act==="fjph"&&n.fj)n.fj.ph=d.ph;
@@ -606,7 +627,7 @@ addEventListener("hashchange",render);
   $("logout").onclick=()=>auth.signOut();
   const timer=setTimeout(()=>{if(!S){status="nodb";render();}},10000);
   sRef.onSnapshot(s=>{clearTimeout(timer);
-    if(s.exists){try{const x=JSON.parse(s.data().s);if(x&&x.used){if(!x.dd){x.dd=(S&&S.dd)||ddPick();if(canEdit)sRef.set({s:JSON.stringify(x)}).catch(()=>{});}const was=S&&S.bs===false;S=x;if(was&&x.bs&&x.anim){introT0=Date.now();setTimeout(render,INTRO*1000+150);}}}catch(e){}}
+    if(s.exists){try{const x=JSON.parse(s.data().s);if(x&&x.used){if(!x.dd){x.dd=(S&&S.dd)||ddPick();if(canEdit)sRef.set({s:JSON.stringify(x)}).catch(()=>{});}const was=S&&S.bs===false,old=S;S=x;if(old&&x.first&&(!old.first||old.first.t!==x.first.t))startPick(x.first);if(was&&x.bs&&x.anim){introT0=Date.now();setTimeout(render,INTRO*1000+150);}}}catch(e){}}
     else if(canEdit){S=newState();sRef.set({s:JSON.stringify(S)}).catch(()=>{});}
     else status="wait";
     render();},()=>{clearTimeout(timer);status="nodb";render();});
