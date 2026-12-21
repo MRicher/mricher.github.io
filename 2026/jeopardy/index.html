@@ -489,7 +489,7 @@ function startPick(f){
   el.className="on";mE.textContent="Who goes first?";
   let i=Math.floor(Math.random()*names.length),step=0;
   const tick=()=>{
-    if(step>=18){nE.textContent=f.name;el.className="on done";mE.textContent="🎄 Goes first!";pkT=setTimeout(()=>{el.className=""},5000);return;}
+    if(step>=18){nE.textContent=f.name;el.className="on done";mE.textContent="Goes first!";pkT=setTimeout(()=>{el.className=""},5000);return;}
     nE.textContent=names[i++%names.length];step++;pkT=setTimeout(tick,70+step*step*.9);
   };
   tick();
@@ -547,7 +547,7 @@ function renderAdmin(){
   <div class="card"><b>Players (${P.length})</b>
    <div class="row" style="margin:8px 0"><label class="muted" for="adj">Adjust by</label><input id="adj" type="number" min="0" step="100" value="${adj}" style="width:100px"></div>
    ${sorted().map(p=>`<div class="pl"><span>${nm(p)}</span><span class="row">${sc(p.score)}<button data-act="nl" data-pid="${p.id}" class="${p.naughty?"on":""}" aria-pressed="${p.naughty?"true":"false"}" aria-label="Toggle naughty list for ${esc(p.name)}">Naughty</button><button data-act="adj" data-pid="${p.id}" data-s="1" aria-label="Add to ${esc(p.name)}">＋</button><button data-act="adj" data-pid="${p.id}" data-s="-1" aria-label="Subtract from ${esc(p.name)}">−</button><button data-act="sbr" data-pid="${p.id}" aria-label="Reset snowballs for ${esc(p.name)}, ${sbLeft(p)} of 2 left">❄ ${sbLeft(p)}/2 Reset</button><button class="d" data-act="del" data-pid="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span></div>`).join("")||`<div class="muted">No players yet. Share the link and have them open “Players”.</div>`}</div>
-  <div class="card row"><button data-round="1" class="${S.r===1?"on":""}">Jeopardy!</button><button data-round="2" class="${S.r===2?"on":""}">Double Jeopardy!</button><button data-act="fjgo" class="${S.r===3?"on":""}" ${S.r===3?"disabled":""}>Final Jeopardy!</button><button data-act="pick">🎲 Pick first player</button><button data-act="rb">Reset board</button><button class="d" data-act="rs">Reset scores</button></div></div></div>`);
+  <div class="card row"><button data-round="1" class="${S.r===1?"on":""}">Jeopardy!</button><button data-round="2" class="${S.r===2?"on":""}">Double Jeopardy!</button><button data-act="fjgo" class="${S.r===3?"on":""}" ${S.r===3?"disabled":""}>Final Jeopardy!</button><button data-act="pick">Pick first player</button><button data-act="rb">Reset board</button><button class="d" data-act="rs">Reset scores</button></div></div></div>`);
   $("adj").oninput=e=>{adj=Math.max(0,+e.target.value||0)};
 }
 
