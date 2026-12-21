@@ -72,6 +72,27 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 .wr .rk{min-width:3em;font-weight:800}
 .wr.top{background:var(--gold);color:#2a1a00;font-size:1.25em;font-weight:800}
 .wr.top .sc{color:#2a1a00}
+.intro{position:absolute;inset:0;overflow:hidden;background:#021109;border:2px solid var(--line);border-radius:12px}
+.ie{position:absolute;height:58%;aspect-ratio:160/262}
+.ie svg{display:block;height:100%;width:auto;overflow:visible}
+.ie svg *{transform-box:view-box}
+.ie .dleg1{transform-origin:70px 168px}.ie .dleg2{transform-origin:92px 168px}.ie .dla{transform-origin:52px 122px}.ie .dra{transform-origin:108px 122px}
+.ie.sl{left:50%;top:55%;transform:translate(-50%,-50%) rotate(-90deg)}
+.zz{position:absolute;left:30%;top:22%;font-weight:800;font-size:clamp(1.4rem,5vmin,3rem);color:var(--gold);letter-spacing:.2em;animation:zz 2s ease-in-out infinite alternate}
+.intro .msg2{position:absolute;left:0;right:0;bottom:6%;text-align:center}
+.i1{animation:ie1 6.4s linear both}
+.i1 .dleg1,.i3 .dleg1{animation:ierun .25s linear infinite alternate}.i1 .dleg2,.i3 .dleg2{animation:ierun .25s linear infinite alternate-reverse}
+.i1 .dla,.i1 .dra{animation:iearm .25s linear infinite alternate}
+.i3 .dla,.i3 .dra{transform:rotate(-90deg)}
+.ex{position:absolute;top:-6%;left:75%;color:var(--gold);font-size:clamp(1.6rem,5vmin,3rem);opacity:0;animation:ieex 6.4s linear both}
+.i2{position:absolute;inset:0;animation:ie2 6.4s ease-out both}
+.i3{right:100%;bottom:6%;height:44%}
+@keyframes zz{from{transform:translateY(0);opacity:.5}to{transform:translateY(-14px);opacity:1}}
+@keyframes ierun{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+@keyframes iearm{from{transform:rotate(-40deg)}to{transform:rotate(40deg)}}
+@keyframes ieex{0%,9%{opacity:0}11%,22%{opacity:1}24%,100%{opacity:0}}
+@keyframes ie1{0%{left:50%;top:55%;transform:translate(-50%,-50%) rotate(-90deg)}8%{left:50%;top:38%;transform:translate(-50%,-50%) rotate(-30deg)}14%,22%{left:50%;top:55%;transform:translate(-50%,-50%) rotate(0)}44%{left:-25%;top:55%;transform:translate(-50%,-50%) rotate(0);opacity:1}44.1%,100%{left:-25%;top:55%;opacity:0;transform:translate(-50%,-50%)}}
+@keyframes ie2{0%,50%{transform:translateX(-105%)}86%{transform:translateX(0)}90%{transform:translateX(-1.5%)}94%,100%{transform:translateX(0)}}
 #splat{position:fixed;inset:0;z-index:7;pointer-events:none;display:none;overflow:hidden}
 #splat.on{display:block}
 #splat.out{opacity:0;transition:opacity .5s}
@@ -313,7 +334,7 @@ const CATS=[
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=n=>(n<0?"−":"")+"$"+Math.abs(n).toLocaleString("en-CA");
-const newState=()=>({r:1,used:{},cur:null,showA:false,dd:ddPick()});
+const newState=()=>({r:1,used:{},cur:null,showA:false,dd:ddPick(),bs:false});
 let S=null,P=[],pLoaded=false,sRef=null,pRef=null,canEdit=false,status="conn",adj=200,me=null;
 try{me=JSON.parse(localStorage.getItem("jp_me"))}catch(e){}
 const view=()=>location.hash==="#admin"?"admin":location.hash==="#player"?"player":location.hash==="#spectator"?"spectator":"home";
@@ -366,7 +387,15 @@ function finalHTML(adm){
   }
   return `<div class="clue">${b}</div>`;
 }
-function stageHTML(adm){return S.r===3?finalHTML(adm):boardHTML(adm)+clueHTML(adm);}
+let introT0=0;const INTRO=6.4;
+const introOn=()=>introT0&&Date.now()-introT0<INTRO*1000;
+const elf=sl=>{const h=document.querySelector("#disco .elf svg").outerHTML;return sl?h.replace(/<rect x="56"[\s\S]*?opacity="\.7"><\/path>/,'<path d="M58 68Q66 74 74 68M86 68Q94 74 102 68" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"></path>'):h};
+function introHTML(adm){
+  if(!introOn())return `<div class="intro"><div class="ie sl">${elf(true)}</div><div class="zz">Z z z</div><div class="msg2 muted">${adm?"Press “Show board” when you’re ready.":"Shh… the elf is sleeping. The game starts soon."}</div></div>`;
+  const d=`style="animation-delay:-${((Date.now()-introT0)/1000).toFixed(2)}s"`;
+  return `<div class="intro"><div class="ie i1" ${d}>${elf(false)}<b class="ex" ${d}>!</b></div><div class="i2" ${d}>${boardHTML(false)}<div class="ie i3">${elf(false)}</div></div></div>`;
+}
+function stageHTML(adm){if(S.r<3&&(S.bs===false||introOn()))return introHTML(adm);return S.r===3?finalHTML(adm):boardHTML(adm)+clueHTML(adm);}
 function buzzers(){return P.filter(p=>S.cur&&p.buzzClue===S.cur.id).sort((a,b)=>(a.buzzAt?a.buzzAt.toMillis():9e15)-(b.buzzAt?b.buzzAt.toMillis():9e15));}
 function keepScroll(el,sel,html){const o=el.querySelector(sel),st=o?o.scrollTop:0;el.innerHTML=html;const n=el.querySelector(sel);if(n)n.scrollTop=st;}
 
@@ -491,6 +520,7 @@ function renderAdmin(){
   else if(dd)pan=`<b>Daily Double: ${esc(dp?dp.name:"player")}</b><div class="bz"><div class="pl"><span>Wager</span><span class="sc">${wg!==null?fmt(wg):"waiting…"}</span></div><div class="row"><input id="adw" type="text" inputmode="numeric" autocomplete="off" maxlength="${String(ddMax(dp)).length}" data-max="${ddMax(dp)}" placeholder="5 to ${ddMax(dp)}" aria-label="Set wager for player" style="width:120px"><button data-act="ddw">Set</button><button class="p" data-act="ddshow" ${wg!==null&&!cur.ddShow?"":"disabled"}>Reveal clue</button></div><div class="pl"><span>Result</span><span class="row"><button class="ok" data-act="ok" data-pid="${cur.ddp}" ${cur.ddShow&&!cur.ddDone&&wg?"":"disabled"}>+${fmt(val)}</button><button class="no" data-act="no" data-pid="${cur.ddp}" ${cur.ddShow&&!cur.ddDone&&wg?"":"disabled"}>−${fmt(val)}</button></span></div></div>`;
   else pan=`<b>Buzzed in</b><div class="bz">${bz.length?bz.map((p,k)=>`<div class="pl"><span>${k+1}. ${nm(p)}</span><span class="row"><button class="ok" data-act="ok" data-pid="${p.id}">+${fmt(val)}</button><button class="no" data-act="no" data-pid="${p.id}">−${fmt(val)}</button></span></div>`).join(""):`<div class="muted">Nobody yet.</div>`}</div>`;
   keepScroll(el,".side",`<div class="agrid"><div class="stage">${stageHTML(true)}</div><div class="side">
+  ${S.bs===false?`<div class="card"><button class="p" data-act="showboard" style="width:100%">Show board</button></div>`:""}
   ${S.r===3?fjPanel:`<div class="card"><div class="row"><button class="p" data-act="showA" ${dis}>${S.showA?"Hide answer from players":"Show answer to players"}</button></div>
    <div class="row" style="margin-top:6px"><button data-act="close" ${dis}>Close clue (used)</button><button data-act="back" ${dis}>Back to board</button></div>
    <div style="margin-top:8px">${pan}</div></div>`}
@@ -517,6 +547,7 @@ $("adminDyn").addEventListener("click",e=>{
   const dpl=n.cur&&n.cur.dd?P.find(p=>p.id===n.cur.ddp):null,val=n.cur?(n.cur.dd?(dpl&&dpl.wagerClue===n.cur.id?dpl.wager:0):vv(n.r,n.cur.i)):0,pid=d.pid;
   if(d.c!==undefined){const id=n.r+"-"+d.c+"-"+d.i,dd=!!(n.dd&&n.dd[n.r]===id);n.cur={c:+d.c,i:+d.i,id,dd,ddp:"",ddShow:false,ddDone:false};n.showA=false;if(dd)clearWagers();}
   else if(d.round){n.r=+d.round;n.cur=null;n.showA=false;}
+  else if(d.act==="showboard"){n.bs=true;n.anim=1;introT0=Date.now();setTimeout(render,INTRO*1000+150);}
   else if(d.act==="showA")n.showA=!n.showA;
   else if(d.act==="close"){n.used[n.cur.id]=1;n.cur=null;n.showA=false;}
   else if(d.act==="back"){n.cur=null;n.showA=false;}
@@ -529,7 +560,7 @@ $("adminDyn").addEventListener("click",e=>{
   else if(d.act==="adj"){pRef.doc(pid).update({score:inc(+d.s*adj)});return;}
   else if(d.act==="sbr"){pRef.doc(pid).update({sbUsed:0}).catch(console.error);return;}
   else if(d.act==="del"){pRef.doc(pid).delete();return;}
-  else if(d.act==="rb"){if(!confirm("Reset the board?"))return;n.used={};n.cur=null;n.showA=false;n.dd=ddPick();clearWagers();}
+  else if(d.act==="rb"){if(!confirm("Reset the board?"))return;n.used={};n.cur=null;n.showA=false;n.dd=ddPick();n.bs=false;n.anim=0;introT0=0;clearWagers();}
   else if(d.act==="rs"){if(!confirm("Reset all scores to $0?"))return;const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{score:0,sbUsed:0,dnpUsed:false,dnpId:""}));bt.commit();return;}
   else if(d.act==="fjgo"){n.r=3;n.cur=null;n.showA=false;n.fj={ph:"cat",elig:P.filter(p=>p.score>0).map(p=>p.id),rev:[],showA:false,done:{}};const bt=firebase.firestore().batch();P.forEach(p=>bt.update(pRef.doc(p.id),{fjW:-1,fjA:"",fjL:false}));bt.commit().catch(console.error);}
   else if(d.act==="fjph"&&n.fj)n.fj.ph=d.ph;
@@ -575,7 +606,7 @@ addEventListener("hashchange",render);
   $("logout").onclick=()=>auth.signOut();
   const timer=setTimeout(()=>{if(!S){status="nodb";render();}},10000);
   sRef.onSnapshot(s=>{clearTimeout(timer);
-    if(s.exists){try{const x=JSON.parse(s.data().s);if(x&&x.used){if(!x.dd){x.dd=(S&&S.dd)||ddPick();if(canEdit)sRef.set({s:JSON.stringify(x)}).catch(()=>{});}S=x;}}catch(e){}}
+    if(s.exists){try{const x=JSON.parse(s.data().s);if(x&&x.used){if(!x.dd){x.dd=(S&&S.dd)||ddPick();if(canEdit)sRef.set({s:JSON.stringify(x)}).catch(()=>{});}const was=S&&S.bs===false;S=x;if(was&&x.bs&&x.anim){introT0=Date.now();setTimeout(render,INTRO*1000+150);}}}catch(e){}}
     else if(canEdit){S=newState();sRef.set({s:JSON.stringify(S)}).catch(()=>{});}
     else status="wait";
     render();},()=>{clearTimeout(timer);status="nodb";render();});
