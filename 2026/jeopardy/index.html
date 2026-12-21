@@ -434,11 +434,11 @@ $("player").addEventListener("click",e=>{
 });
 let hitAll=null,dnpSeen=null,dQ=[],dBusy=false,dnpErr="",dnpBusy=false,lastDance="";
 const DANCES=[["dk","The Disco Point"],["pw","The Pee-wee Dance"],["fl","The Floss"],["nd","The Napoleon Dynamite Dance"]];
-function disco(name){dQ.push(name);if(!dBusy)nextDisco();}
+function disco(name,id){dQ.push([name,id]);if(!dBusy)nextDisco();}
 function nextDisco(){
-  const name=dQ.shift();if(name===undefined){dBusy=false;return;}
+  const job=dQ.shift();if(job===undefined){dBusy=false;return;}const name=job[0];
   dBusy=true;
-  const pool=DANCES.filter(d=>d[0]!==lastDance),d=pool[rnd(pool.length)];lastDance=d[0];
+  let hs=0;for(const ch of String(job[1]))hs=(hs*31+ch.charCodeAt(0))>>>0;const d=DANCES[hs%DANCES.length];
   const el=$("disco");$("dscName").textContent="🪩 "+name+" pressed the button! "+d[1];
   el.querySelector(".elf").className="elf d-"+d[0];
   el.className="on";
@@ -594,7 +594,7 @@ addEventListener("hashchange",render);
     if(dnpSeen===null){dnpSeen={};P.forEach(p=>{dnpSeen[p.id]=p.dnpId||""});}
     else P.forEach(pl=>{const prev=dnpSeen[pl.id],cur=pl.dnpId||"";
       if(prev===undefined){dnpSeen[pl.id]=cur;return;}
-      if(cur!==prev){dnpSeen[pl.id]=cur;if(cur)disco(pl.name);}});
+      if(cur!==prev){dnpSeen[pl.id]=cur;if(cur)disco(pl.name,cur);}});
     pLoaded=true;render();});
 })();
 </script>
