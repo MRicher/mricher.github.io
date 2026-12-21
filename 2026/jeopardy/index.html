@@ -301,7 +301,7 @@ const CATS=[
 ["A staple of many French-Canadian holiday celebrations, this savoury pie is traditionally filled with minced meat and spices.","What is tourtière?"]],
 ["Word Nerds (CP Style)",
 ["CP style would change “utilize” to this simpler word.","What is use?"],
-["CP style would change “5 percent” by spelling the word this way.","What is “per cent”?"],
+["CP style would change “5%” by spelling the word this way.","What is “per cent”?"],
 ["CP style would remove these marks from “R.C.M.P.”","What are periods?"],
 ["CP style generally avoids this overused adjective in public-sector communications: “very successful,” “very important,” “very exciting.”","What is very?"],
 ["In CP style, this title follows the same capitalization rule as “premier” and “mayor”: uppercase before a name, lowercase elsewhere.","What is prime minister?"]],
@@ -426,7 +426,7 @@ function renderPlayer(){
   <div class="side"><div class="card row" style="justify-content:space-between"><b>${nm({name:me.name,naughty:mine.naughty})}</b>${sc(mine.score||0)}</div>
   ${bzHTML}
   <button class="d" id="dnp" style="flex:none;padding:8px 12px;font-weight:700;letter-spacing:.06em" ${dnpU?"disabled":""}>${dnpU?"You pressed it!":dnpErr?"Couldn’t send ("+esc(dnpErr)+"). Tap to retry":"DO NOT PRESS"}</button>
-  <div class="card sb"><b>Scoreboard</b><div class="muted">${S.r<3?"Snowballs left: "+sbl+" of 2":"Snowballs are for rounds 1 and 2 only"}</div>${sorted().map(p=>`<div class="pl"><span>${nm(p)}${p.id===me.id?" (you)":""}</span><span class="row">${sc(p.score)}${canT&&p.id!==me.id?`<button data-sb="${p.id}" aria-label="Throw a snowball at ${esc(p.name)}" style="padding:5px 9px">❄ Throw</button>`:""}</span></div>`).join("")}</div></div></div>`);
+  <div class="card sb"><b>Scoreboard</b><div class="muted">${S.r<3?"Icicles left: "+sbl+" of 2":"Icicles are for rounds 1 and 2 only"}</div>${sorted().map(p=>`<div class="pl"><span>${nm(p)}${p.id===me.id?" (you)":""}</span><span class="row">${sc(p.score)}${canT&&p.id!==me.id?`<button data-sb="${p.id}" aria-label="Throw an icicle at ${esc(p.name)}" style="padding:5px 9px">❄ Throw</button>`:""}</span></div>`).join("")}</div></div></div>`);
   if($("wg")){$("wg").value=wv;if(wf)$("wg").focus();}
   if($("fa")){$("fa").value=wav;if(waf)$("fa").focus();}
   if($("fwb"))$("fwb").onclick=()=>{const raw=$("wg").value,v=Math.floor(+raw);if(raw===""||!(v>=0&&v<=mxf)){$("wg").value="";$("wg").placeholder="Enter 0 to "+mxf;return;}pRef.doc(me.id).update({fjW:v}).catch(console.error);};
@@ -445,7 +445,7 @@ const sbLeft=p=>Math.max(0,SB-(p.sbUsed||0));
 function splat(by,victim){
   const el=$("splat");let h="";
   for(let i=0;i<9;i++){const s=60+rnd(120);h+=`<div class="b" style="left:${rnd(90)}%;top:${rnd(90)}%;width:${s}px;height:${Math.round(s*(.8+Math.random()*.4))}px;animation-delay:${i*40}ms"></div>`}
-  h+=victim?`<div class="msg">❄ ${esc(victim)} got hit! ❄<small>${esc(by)} threw a snowball</small></div>`:`<div class="msg">❄ Frozen! ❄<small>${esc(by)} hit you with a snowball</small></div>`;
+  h+=victim?`<div class="msg">❄ ${esc(victim)} got hit! ❄<small>${esc(by)} threw an icicle</small></div>`:`<div class="msg">❄ Frozen! ❄<small>${esc(by)} hit you with an icicle</small></div>`;
   el.innerHTML=h;el.className="on";
   if(!victim)frozenUntil=Date.now()+5000;
   clearTimeout(tOut);clearTimeout(tThaw);
@@ -526,7 +526,7 @@ function renderAdmin(){
    <div style="margin-top:8px">${pan}</div></div>`}
   <div class="card"><b>Players (${P.length})</b>
    <div class="row" style="margin:8px 0"><label class="muted" for="adj">Adjust by</label><input id="adj" type="number" min="0" step="100" value="${adj}" style="width:100px"></div>
-   ${sorted().map(p=>`<div class="pl"><span>${nm(p)}</span><span class="row">${sc(p.score)}<button data-act="nl" data-pid="${p.id}" class="${p.naughty?"on":""}" aria-pressed="${p.naughty?"true":"false"}" aria-label="Toggle naughty list for ${esc(p.name)}">Naughty</button><button data-act="adj" data-pid="${p.id}" data-s="1" aria-label="Add to ${esc(p.name)}">＋</button><button data-act="adj" data-pid="${p.id}" data-s="-1" aria-label="Subtract from ${esc(p.name)}">−</button><button data-act="sbr" data-pid="${p.id}" aria-label="Reset snowballs for ${esc(p.name)}, ${sbLeft(p)} of 2 left">❄ ${sbLeft(p)}/2 Reset</button><button class="d" data-act="del" data-pid="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span></div>`).join("")||`<div class="muted">No players yet. Share the link and have them open “Players”.</div>`}</div>
+   ${sorted().map(p=>`<div class="pl"><span>${nm(p)}</span><span class="row">${sc(p.score)}<button data-act="nl" data-pid="${p.id}" class="${p.naughty?"on":""}" aria-pressed="${p.naughty?"true":"false"}" aria-label="Toggle naughty list for ${esc(p.name)}">Naughty</button><button data-act="adj" data-pid="${p.id}" data-s="1" aria-label="Add to ${esc(p.name)}">＋</button><button data-act="adj" data-pid="${p.id}" data-s="-1" aria-label="Subtract from ${esc(p.name)}">−</button><button data-act="sbr" data-pid="${p.id}" aria-label="Reset icicles for ${esc(p.name)}, ${sbLeft(p)} of 2 left">❄ ${sbLeft(p)}/2 Reset</button><button class="d" data-act="del" data-pid="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></span></div>`).join("")||`<div class="muted">No players yet. Share the link and have them open “Players”.</div>`}</div>
   <div class="card row"><button data-round="1" class="${S.r===1?"on":""}">Jeopardy!</button><button data-round="2" class="${S.r===2?"on":""}">Double Jeopardy!</button><button data-act="fjgo" class="${S.r===3?"on":""}" ${S.r===3?"disabled":""}>Final Jeopardy!</button><button data-act="rb">Reset board</button><button class="d" data-act="rs">Reset scores</button></div></div></div>`);
   $("adj").oninput=e=>{adj=Math.max(0,+e.target.value||0)};
 }
