@@ -413,12 +413,12 @@ function renderSpectator(){
 }
 const SB=2;let frozenUntil=0,seenHit=null,hitInit=false,tOut=null,tThaw=null;
 const sbLeft=p=>Math.max(0,SB-(p.sbUsed||0));
-function splat(by){
+function splat(by,victim){
   const el=$("splat");let h="";
   for(let i=0;i<9;i++){const s=60+rnd(120);h+=`<div class="b" style="left:${rnd(90)}%;top:${rnd(90)}%;width:${s}px;height:${Math.round(s*(.8+Math.random()*.4))}px;animation-delay:${i*40}ms"></div>`}
-  h+=`<div class="msg">❄ Frozen! ❄<small>${esc(by)} hit you with a snowball</small></div>`;
+  h+=victim?`<div class="msg">❄ ${esc(victim)} got hit! ❄<small>${esc(by)} threw a snowball</small></div>`:`<div class="msg">❄ Frozen! ❄<small>${esc(by)} hit you with a snowball</small></div>`;
   el.innerHTML=h;el.className="on";
-  frozenUntil=Date.now()+5000;
+  if(!victim)frozenUntil=Date.now()+5000;
   clearTimeout(tOut);clearTimeout(tThaw);
   tOut=setTimeout(()=>{el.className="on out"},4500);
   tThaw=setTimeout(()=>{el.className="";el.innerHTML="";render()},5000);
@@ -432,9 +432,9 @@ $("player").addEventListener("click",e=>{
   bt.update(pRef.doc(me.id),{sbUsed:inc(1)});
   bt.commit().catch(console.error);
 });
-let dnpSeen=null,dQ=[],dBusy=false,dnpErr="",dnpBusy=false,lastDance="";
+let hitAll=null,dnpSeen=null,dQ=[],dBusy=false,dnpErr="",dnpBusy=false,lastDance="";
 const DANCES=[["dk","The Disco Point"],["pw","The Pee-wee Dance"],["fl","The Floss"],["nd","The Napoleon Dynamite Dance"]];
-function disco(name){if(view()==="spectator")return;dQ.push(name);if(!dBusy)nextDisco();}
+function disco(name){dQ.push(name);if(!dBusy)nextDisco();}
 function nextDisco(){
   const name=dQ.shift();if(name===undefined){dBusy=false;return;}
   dBusy=true;
@@ -587,6 +587,10 @@ addEventListener("hashchange",render);
     if(me){const mp=P.find(p=>p.id===me.id);
       if(mp){if(!hitInit){seenHit=mp.hitId||null;hitInit=true;}
         else if(mp.hitId&&mp.hitId!==seenHit){seenHit=mp.hitId;if(S&&S.r<3&&view()==="player")splat(mp.hitBy||"A player");}}}
+    if(hitAll===null){hitAll={};P.forEach(p=>{hitAll[p.id]=p.hitId||""});}
+    else P.forEach(pl=>{const prev=hitAll[pl.id],cur=pl.hitId||"";
+      if(prev===undefined){hitAll[pl.id]=cur;return;}
+      if(cur!==prev){hitAll[pl.id]=cur;if(cur&&view()==="spectator"&&S&&S.r<3)splat(pl.hitBy||"A player",pl.name);}});
     if(dnpSeen===null){dnpSeen={};P.forEach(p=>{dnpSeen[p.id]=p.dnpId||""});}
     else P.forEach(pl=>{const prev=dnpSeen[pl.id],cur=pl.dnpId||"";
       if(prev===undefined){dnpSeen[pl.id]=cur;return;}
