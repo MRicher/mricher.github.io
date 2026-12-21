@@ -89,15 +89,55 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
 #disco .dtiles{animation:dtile .6s linear infinite}
 #disco .elf{position:absolute;left:50%;bottom:9vh;height:min(60vh,520px);aspect-ratio:160/262;transform:translateX(-50%)}
 #disco .elf svg{display:block;height:100%;width:auto;overflow:visible;animation:dbob .5s ease-in-out infinite alternate}
-#disco .dleg1{transform-origin:70px 168px;animation:dleg .5s ease-in-out infinite alternate}
-#disco .dleg2{transform-origin:92px 168px;animation:dleg .5s ease-in-out infinite alternate-reverse}
-#disco .darm{transform-origin:108px 122px;animation:dpt 2.4s ease-in-out infinite}
-#disco .dhead{transform-origin:80px 90px;animation:dhead 1s ease-in-out infinite alternate}
+#disco .dleg1{transform-origin:70px 168px}
+#disco .dleg2{transform-origin:92px 168px}
+#disco .dla{transform-origin:52px 122px}
+#disco .dra{transform-origin:108px 122px}
+#disco .dhead{transform-origin:80px 90px}
+#disco .dtor{transform-origin:80px 172px}
+#disco .elf svg *{transform-box:view-box}
+#disco .d-dk .dleg1{animation:dleg .5s ease-in-out infinite alternate}
+#disco .d-dk .dleg2{animation:dleg .5s ease-in-out infinite alternate-reverse}
+#disco .d-dk .dra{animation:dpt 2.4s ease-in-out infinite}
+#disco .d-dk .dla{transform:rotate(-25deg)}
+#disco .d-dk .dhead{animation:dhead 1s ease-in-out infinite alternate}
+#disco .d-pw .dall{animation:pwstep .8s ease-in-out infinite alternate}
+#disco .d-pw .dtor{animation:pwtor .4s ease-in-out infinite alternate}
+#disco .d-pw .dla{animation:pwla .8s ease-in-out infinite alternate}
+#disco .d-pw .dra{animation:pwra .8s ease-in-out infinite alternate}
+#disco .d-pw .dleg1{animation:pwk1 .8s ease-in-out infinite}
+#disco .d-pw .dleg2{animation:pwk2 .8s ease-in-out infinite}
+#disco .d-pw .dhead{animation:dhead .4s ease-in-out infinite alternate}
+#disco .d-fl .dtor,#disco .d-fl .dleg1,#disco .d-fl .dleg2{animation:flh .45s ease-in-out infinite alternate}
+#disco .d-fl .dla,#disco .d-fl .dra{animation:fla .45s ease-in-out infinite alternate}
+#disco .d-fl .dhead{animation:dhead .9s ease-in-out infinite alternate}
+#disco .d-nd .dall{animation:ndhop 1.6s steps(1) infinite}
+#disco .d-nd .dtor{animation:ndtor .4s ease-in-out infinite alternate}
+#disco .d-nd .dla{animation:ndla 1.6s steps(1) infinite}
+#disco .d-nd .dra{animation:ndra 1.6s steps(1) infinite}
+#disco .d-nd .dleg1{animation:ndk1 .8s steps(1) infinite}
+#disco .d-nd .dleg2{animation:ndk2 .8s steps(1) infinite}
+#disco .d-nd .dhead{animation:ndhd 1.6s steps(1) infinite}
 #disco .nm{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2vh);background:#111;color:#fff;border:3px solid var(--gold);border-radius:12px;padding:10px 22px;font-weight:800;font-size:clamp(1.1rem,3.4vmin,2.2rem);text-align:center;max-width:92vw;overflow-wrap:anywhere}
 @keyframes dhue{to{filter:hue-rotate(360deg)}}
 @keyframes dbob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-14px) rotate(2deg)}}
 @keyframes dswing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
-@keyframes dpt{0%,35%{transform:rotate(0)}50%,85%{transform:rotate(180deg)}100%{transform:rotate(0)}}
+@keyframes dpt{0%,35%{transform:rotate(-150deg)}50%,85%{transform:rotate(25deg)}100%{transform:rotate(-150deg)}}
+@keyframes pwstep{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes pwtor{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes pwla{from{transform:rotate(150deg)}to{transform:rotate(10deg)}}
+@keyframes pwra{from{transform:rotate(-10deg)}to{transform:rotate(-150deg)}}
+@keyframes pwk1{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(26deg)}}
+@keyframes pwk2{0%,50%,100%{transform:rotate(0)}75%{transform:rotate(-26deg)}}
+@keyframes flh{from{transform:translateX(12px)}to{transform:translateX(-12px)}}
+@keyframes fla{from{transform:rotate(55deg)}to{transform:rotate(-55deg)}}
+@keyframes ndhop{0%{transform:translateY(0)}12.5%{transform:translateY(-16px)}25%{transform:translateY(0)}37.5%{transform:translateY(-16px)}50%{transform:translateY(0)}62.5%{transform:translateX(-12px)}75%{transform:translateX(12px)}87.5%{transform:translateY(0)}}
+@keyframes ndtor{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes ndla{0%{transform:rotate(70deg)}12.5%{transform:rotate(170deg)}25%{transform:rotate(70deg)}37.5%{transform:rotate(170deg)}50%{transform:rotate(120deg)}62.5%{transform:rotate(40deg)}75%{transform:rotate(-30deg)}87.5%{transform:rotate(90deg)}}
+@keyframes ndra{0%{transform:rotate(-70deg)}12.5%{transform:rotate(-170deg)}25%{transform:rotate(-70deg)}37.5%{transform:rotate(-170deg)}50%{transform:rotate(-120deg)}62.5%{transform:rotate(-40deg)}75%{transform:rotate(30deg)}87.5%{transform:rotate(-90deg)}}
+@keyframes ndk1{0%{transform:rotate(0)}25%{transform:rotate(20deg)}50%{transform:rotate(0)}75%{transform:rotate(-6deg)}}
+@keyframes ndk2{0%{transform:rotate(0)}25%{transform:rotate(6deg)}50%{transform:rotate(0)}75%{transform:rotate(-20deg)}}
+@keyframes ndhd{0%{transform:rotate(0)}25%{transform:rotate(12deg)}50%{transform:rotate(-12deg)}75%{transform:rotate(0)}}
 @keyframes dleg{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @keyframes dtile{to{transform:translateX(10px)}}
 @keyframes dhead{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
@@ -141,18 +181,18 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
     <circle cx="50" cy="82" r="38" fill="url(#dsh)"/>
     <path d="M18 40L22 48L30 44L22 40Z M84 54L88 62L96 58L88 54Z" fill="#fff" opacity=".9"/>
   </svg></div>
-  <div class="elf" aria-hidden="true"><svg viewBox="0 -14 160 262" xmlns="http://www.w3.org/2000/svg">
+  <div class="elf d-dk" aria-hidden="true"><svg viewBox="0 -14 160 262" xmlns="http://www.w3.org/2000/svg">
     <ellipse cx="80" cy="241" rx="44" ry="6" fill="#000" opacity=".35"/>
+    <g class="dall">
     <g class="dleg1"><path d="M60 168H80L78 224L92 236H54L62 224Z" fill="#fff" stroke="#d9d9d9"/><path d="M52 236H94V244H52Z" fill="#111"/></g>
     <g class="dleg2"><path d="M82 168H102L100 224L106 236H70L84 224Z" fill="#fff" stroke="#d9d9d9"/><path d="M68 236H110V244H68Z" fill="#111"/></g>
+    <g class="dtor">
     <path d="M52 118Q80 108 108 118L112 176H48Z" fill="#fff" stroke="#d9d9d9"/>
     <path d="M68 114L80 146L92 114Z" fill="#7d0a1d"/>
     <path d="M62 112L80 148L68 152L54 120Z" fill="#fff" stroke="#d9d9d9"/><path d="M98 112L80 148L92 152L106 120Z" fill="#fff" stroke="#d9d9d9"/>
     <rect x="48" y="170" width="64" height="7" fill="#333"/><rect x="74" y="169" width="12" height="9" rx="2" fill="#ffd54a"/>
-    <path d="M52 122Q30 140 38 160Q46 170 56 166" fill="none" stroke="#d9d9d9" stroke-width="14" stroke-linecap="round"/>
-    <path d="M52 122Q30 140 38 160Q46 170 56 166" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
-    <circle cx="57" cy="166" r="6" fill="#f9d3b4"/>
-    <g class="darm"><path d="M108 122L138 62" stroke="#d9d9d9" stroke-width="14" stroke-linecap="round"/><path d="M108 122L138 62" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cx="140" cy="58" r="7" fill="#f9d3b4"/><path d="M144 52L150 40" stroke="#f9d3b4" stroke-width="4" stroke-linecap="round"/></g>
+    <g class="dla"><path d="M52 122L38 164" stroke="#d9d9d9" stroke-width="14" stroke-linecap="round"/><path d="M52 122L38 164" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cx="37" cy="169" r="6.5" fill="#f9d3b4"/></g>
+    <g class="dra"><path d="M108 122L122 164" stroke="#d9d9d9" stroke-width="14" stroke-linecap="round"/><path d="M108 122L122 164" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cx="123" cy="169" r="6.5" fill="#f9d3b4"/></g>
     <g class="dhead">
       <circle cx="53" cy="66" r="6" fill="#f6c9a5"/><circle cx="107" cy="66" r="6" fill="#f6c9a5"/>
       <circle cx="80" cy="64" r="27" fill="#f9d3b4"/>
@@ -164,6 +204,8 @@ button.c:hover{background:#8e0b21}.c.u{background:#0a2a1d}.c.cur{outline:3px sol
       <path d="M60 65L66 65M87 65L93 65" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
       <circle cx="80" cy="76" r="2" fill="#eeb08e"/>
       <path d="M70 82Q80 92 90 82" stroke="#9b3a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </g>
+    </g>
     </g>
   </svg></div>
   <div class="nm" id="dscName" role="status"></div>
@@ -354,7 +396,7 @@ function renderPlayer(){
   keepScroll(el,".sb",`<div class="pgrid"><div class="stage">${stageHTML(false)}</div>
   <div class="side"><div class="card row" style="justify-content:space-between"><b>${nm({name:me.name,naughty:mine.naughty})}</b>${sc(mine.score||0)}</div>
   ${bzHTML}
-  <button class="d" id="dnp" style="flex:none;padding:8px 12px;font-weight:700;letter-spacing:.06em" ${dnpU?"disabled":""}>${dnpU?"You pressed it!":"DO NOT PRESS"}</button>
+  <button class="d" id="dnp" style="flex:none;padding:8px 12px;font-weight:700;letter-spacing:.06em" ${dnpU?"disabled":""}>${dnpU?"You pressed it!":dnpErr?"Couldn’t send ("+esc(dnpErr)+"). Tap to retry":"DO NOT PRESS"}</button>
   <div class="card sb"><b>Scoreboard</b><div class="muted">${S.r<3?"Snowballs left: "+sbl+" of 2":"Snowballs are for rounds 1 and 2 only"}</div>${sorted().map(p=>`<div class="pl"><span>${nm(p)}${p.id===me.id?" (you)":""}</span><span class="row">${sc(p.score)}${canT&&p.id!==me.id?`<button data-sb="${p.id}" aria-label="Throw a snowball at ${esc(p.name)}" style="padding:5px 9px">❄ Throw</button>`:""}</span></div>`).join("")}</div></div></div>`);
   if($("wg")){$("wg").value=wv;if(wf)$("wg").focus();}
   if($("fa")){$("fa").value=wav;if(waf)$("fa").focus();}
@@ -390,22 +432,29 @@ $("player").addEventListener("click",e=>{
   bt.update(pRef.doc(me.id),{sbUsed:inc(1)});
   bt.commit().catch(console.error);
 });
-let dnpSeen=null,dQ=[],dBusy=false;
+let dnpSeen=null,dQ=[],dBusy=false,dnpErr="",dnpBusy=false,lastDance="";
+const DANCES=[["dk","The Disco Point"],["pw","The Pee-wee Dance"],["fl","The Floss"],["nd","The Napoleon Dynamite Dance"]];
 function disco(name){if(view()==="spectator")return;dQ.push(name);if(!dBusy)nextDisco();}
 function nextDisco(){
   const name=dQ.shift();if(name===undefined){dBusy=false;return;}
   dBusy=true;
-  const el=$("disco");$("dscName").textContent="🪩 "+name+" pressed the button!";
+  const pool=DANCES.filter(d=>d[0]!==lastDance),d=pool[rnd(pool.length)];lastDance=d[0];
+  const el=$("disco");$("dscName").textContent="🪩 "+name+" pressed the button! "+d[1];
+  el.querySelector(".elf").className="elf d-"+d[0];
   el.className="on";
   setTimeout(()=>{el.className="on out"},9500);
   setTimeout(()=>{el.className="";nextDisco()},10000);
 }
-$("player").addEventListener("click",e=>{
-  if(!e.target.closest("#dnp")||!me||!pRef)return;
+function pressDnp(){
+  if(dnpBusy||!me||!pRef)return;
   const mp=P.find(p=>p.id===me.id);if(!mp||mp.dnpUsed)return;
-  const ref=pRef.doc(me.id);
-  firebase.firestore().runTransaction(async t=>{const d=await t.get(ref);if(d.exists&&d.data().dnpUsed)return;t.update(ref,{dnpUsed:true,dnpId:me.id+"-"+Date.now()});}).catch(console.error);
-});
+  dnpBusy=true;dnpErr="";
+  pRef.doc(me.id).update({dnpUsed:true,dnpId:me.id+"-"+Date.now()})
+    .catch(err=>{console.error(err);dnpErr=(err&&err.code)||"error";renderPlayer();})
+    .finally(()=>{dnpBusy=false});
+}
+$("player").addEventListener("pointerdown",e=>{if(e.button===0&&e.target.closest("#dnp"))pressDnp()});
+$("player").addEventListener("click",e=>{if(e.detail===0&&e.target.closest("#dnp"))pressDnp()});
 const ddMax=p=>Math.max(p?(p.score||0):0,vv(S.r,4));
 document.addEventListener("input",e=>{
   const t=e.target;if(!t||!t.dataset||t.dataset.max===undefined)return;
@@ -539,11 +588,9 @@ addEventListener("hashchange",render);
       if(mp){if(!hitInit){seenHit=mp.hitId||null;hitInit=true;}
         else if(mp.hitId&&mp.hitId!==seenHit){seenHit=mp.hitId;if(S&&S.r<3&&view()==="player")splat(mp.hitBy||"A player");}}}
     if(dnpSeen===null){dnpSeen={};P.forEach(p=>{dnpSeen[p.id]=p.dnpId||""});}
-    else s.docChanges().forEach(ch=>{const id=ch.doc.id,pl=P.find(x=>x.id===id);
-      if(ch.type==="removed"){delete dnpSeen[id];return;}
-      if(!pl)return;
-      if(!pl.dnpId){dnpSeen[id]="";return;}
-      if(dnpSeen[id]!==pl.dnpId){const first=!dnpSeen[id];dnpSeen[id]=pl.dnpId;if(first&&ch.type==="modified")disco(pl.name);}});
+    else P.forEach(pl=>{const prev=dnpSeen[pl.id],cur=pl.dnpId||"";
+      if(prev===undefined){dnpSeen[pl.id]=cur;return;}
+      if(cur!==prev){dnpSeen[pl.id]=cur;if(cur)disco(pl.name);}});
     pLoaded=true;render();});
 })();
 </script>
