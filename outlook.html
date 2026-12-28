@@ -1026,8 +1026,9 @@
 <main class="editor-pane">
 <h1>10-4 Studio</h1>
 <div class="bar">
-  <button id="sampleBtn" type="button">Add lorem ipsum examples</button>
-  <button id="clearBtn" type="button">Delete all</button>
+  <button id="draftSaveBtn" type="button">Save draft (.json)</button>
+  <button id="draftOpenBtn" type="button">Open draft</button>
+  <input id="draftFile" type="file" accept=".json,application/json" hidden>
 </div>
 <div id="items"></div>
 
@@ -1899,30 +1900,44 @@ function allSlots() {
   return out;
 }
 
-$("sampleBtn").addEventListener("click", () => {
-  allSlots().forEach((slot, i) => {
-    const intro = "Lorem ipsum dolor sit amet, <strong>consectetur</strong> adipiscing elit. Sed do <em>eiusmod</em> tempor incididunt.";
-    const list = i % 3 === 0 ? "<ul><li>Ut enim ad minim veniam</li><li>Quis nostrud exercitation</li></ul>" : "";
-    const summary = `<p>${intro}</p>${list}`;
-    const label = slot.label ? ` – ${slot.label}` : "";
-    items.push(Object.assign(blank(), slot, {
-      headlineEn: slot.sub || slot.sector ? `Lorem ipsum dolor sit amet${label}` : "",
-      headlineFr: slot.sub || slot.sector ? `Lorem ipsum dolor sit amet${label}` : "",
-      urlEn: "https://example.com/en/lorem-ipsum",
-      urlFr: "https://example.com/fr/lorem-ipsum",
-      summaryEn: summary, summaryFr: summary
-    }));
-  });
-  refresh();
-  announce("Example entries added.");
+$("draftSaveBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ app: "10-4 Studio", version: 1, items }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fileBaseName(new Date()) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(a.href);
+  announce("Draft saved.");
 });
 
-$("clearBtn").addEventListener("click", () => {
-  if (!items.length) return;
-  if (!confirm("Delete all items? This cannot be undone.")) return;
-  items = []; openItems.clear();
+/* Turns a saved draft into items. Keeps known fields only and cleans summary HTML. */
+function readDraft(text) {
+  const data = JSON.parse(text.replace(/^\uFEFF/, ""));
+  if (!data || data.app !== "10-4 Studio" || !Array.isArray(data.items)) throw new Error("Not a draft");
+  return data.items.map(o => {
+    const it = blank();
+    Object.keys(it).forEach(k => { if (o && typeof o[k] === "string") it[k] = o[k]; });
+    it.summaryEn = wordClean(it.summaryEn);
+    it.summaryFr = wordClean(it.summaryFr);
+    const sec = SECTIONS.find(x => x.id === it.section);
+    if (!sec || sec.fixed) return null;
+    if (!slotValid(it, sec)) Object.assign(it, firstSlot(sec));
+    return it;
+  }).filter(Boolean);
+}
+
+$("draftOpenBtn").addEventListener("click", () => $("draftFile").click());
+$("draftFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  e.target.value = "";   /* lets the same file be opened again */
+  if (!file) return;
+  let loaded;
+  try { loaded = readDraft(await file.text()); }
+  catch (err) { alert("This file could not be opened. Choose a .json draft saved from 10-4 Studio."); return; }
+  if (items.length && !confirm("Opening this draft will replace the items on screen. Continue?")) return;
+  items = loaded; openItems.clear();
   refresh();
-  announce("All items deleted.");
+  announce(`Draft opened. ${items.length} ${items.length === 1 ? "item" : "items"}.`);
 });
 
 renderEditor(); renderPreview();
