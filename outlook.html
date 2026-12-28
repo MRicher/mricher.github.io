@@ -1059,61 +1059,64 @@ const KEY = "newsItemsV3";
 const today = () => new Date().toISOString().slice(0,10);
 
 const SECTIONS = [
-  { id: "spotlight", en: "Commissioner’s spotlight", fr: "Le coup de projecteur du commissaire",
+  { id: "spotlight", en: "Commissioner’s spotlight", fr: "Le mot du commissaire",
     direct: true,
     groups: [
       { id: "recruitment", en: "Recruitment", fr: "Recrutement" }
     ] },
   { id: "workplace", en: "Your workplace", fr: "Votre milieu de travail",
     groups: [
-      { id: "across", en: "Across the RCMP", fr: "Partout à la GRC", groups: [
-        { id: "sdco", en: "Senior Deputy Commissioner’s office", fr: "Bureau du sous-commissaire principal" },
+      { id: "across", en: "Across the RCMP", fr: "À la GRC", groups: [
+        { id: "sdco", en: "Senior Deputy Commissioner’s Office", fr: "Bureau du sous-commissaire supérieur" },
         { id: "fp", en: "Federal Policing", fr: "Police fédérale" },
         { id: "iptmp", en: "Indigenous, Provincial, Territorial and Municipal Policing", fr: "Services de police autochtones, provinciaux, territoriaux et municipaux" },
         { id: "nss", en: "National Specialized Services", fr: "Services nationaux spécialisés" },
         { id: "hr", en: "Human Resources", fr: "Ressources humaines" },
-        { id: "spt", en: "Strategic Policy and Transformation", fr: "Politiques stratégiques et transformation" },
-        { id: "cmc", en: "Corporate Management and Comptrollership", fr: "Gestion ministérielle et fonction de contrôleur" }
+        { id: "spt", en: "Strategic Policy and Transformation", fr: "Politiques stratégiques et Transformation" },
+        { id: "cmc", en: "Corporate Management and Comptrollership", fr: "Gestion générale et Contrôle" }
       ] },
-      { id: "eodr", en: "EODR bulletin", fr: "" },
+      { id: "eodr", en: "E/ODR bulletin", fr: "Bulletin de PRCO",
+        note: {
+          en: "Coming soon: E/ODR will be moving to Infoweb, where you will be able to find the same news, updates and information in real-time. In the meantime, continue to watch for the E/ODR broadcasts on Wednesdays.",
+          fr: "À venir : Le bulletin de PRCO va bientôt migrer vers Infoweb, où vous retrouverez les mêmes actualités, mises à jour et informations en temps réel. En attendant, continuez de suivre les communiqués de PRCO diffusés les mercredis."
+        } },
       { id: "it", en: "IT maintenance", fr: "Maintenance des TI" },
       { id: "wellbeing", en: "Employee well-being", fr: "Mieux-être des employés" },
-      { id: "recognition", en: "Feel-good stories and Employee recognition", fr: "Histoires inspirantes et reconnaissance des employés" },
+      { id: "recognition", en: "Feel-good stories and employee recognition", fr: "Histoires inspirantes et reconnaissance des employés" },
       { id: "training", en: "Training and development", fr: "Formation et perfectionnement" },
-      { id: "potw", en: "Picture of the week", fr: "Photo de la semaine" },
-      { id: "awareness", en: "Awareness days", fr: "Journées de sensibilisation" }
+      { id: "awareness", en: "Awareness days", fr: "Journées de sensibilisation" },
+      { id: "potw", en: "Picture of the week", fr: "Photo de la semaine" }
     ] },
   { id: "divisions", en: "News from the Divisions and Regions", fr: "Nouvelles des divisions et des régions",
     fixed: {
       en: () => `Looking for news from your Division or Region? Visit the ${lnk(INFOWEB_EN, "What’s new in the Divisions")} page on the Infoweb.`,
-      fr: () => `Vous cherchez des nouvelles de votre division ou de votre région? Consultez la page ${lnk(INFOWEB_FR, "Quoi de neuf dans les divisions")} sur l’Infoweb.`
+      fr: () => `Vous voulez connaître les nouvelles concernant votre division ou votre région? Consultez la page ${lnk(INFOWEB_FR, "Quoi de neuf dans les divisions")} dans Infoweb.`
     } },
-  { id: "watch", en: "Watch Commanders", fr: "Commandants de quart",
+  { id: "watch", en: "Watch Commanders", fr: "Chefs de veille",
     fixed: {
-      en: () => `Watch Commanders, we encourage you to print this email and use it in whatever way suits your team’s needs.`,
-      fr: () => `Commandants de quart, nous vous encourageons à imprimer ce courriel et à l’utiliser de la façon qui convient le mieux aux besoins de votre équipe.`
+      en: () => `Watch Commanders, we encourage you to print this email and use it to share relevant updates during team briefings, discussions, or whatever way suits your team’s needs.`,
+      fr: () => `Nous invitons les chefs de veille à imprimer ce courriel et à l’utiliser pour communiquer les nouvelles importantes lors des breffages d’équipe, des discussions ou de toute autre manière qui répond aux besoins de votre équipe.`
     } },
-  { id: "feedback", en: "Tell us how we did", fr: "Dites-nous ce que vous en pensez",
+  { id: "feedback", en: "Tell us how we did", fr: "Que pensez-vous de notre travail?",
     fixed: {
-      en: () => `We value your feedback. ${mailLnk("Send us your review", "10-4 Bulletin feedback")} of this edition of the 10-4 Bulletin so we can improve the next one.`,
-      fr: () => `Vos commentaires comptent pour nous. ${mailLnk("Envoyez-nous votre évaluation", "Commentaires sur le Bulletin 10-4")} de cette édition du Bulletin 10-4 afin que nous puissions améliorer la prochaine.`
+      en: () => `We value your feedback. ${FEEDBACK_URL_EN ? `Complete our ${lnk(FEEDBACK_URL_EN, "short feedback survey")}` : "Complete our short feedback survey [link to MS Form]"} to help us improve future editions of the 10-4 Bulletin.`,
+      fr: () => `Vos commentaires nous sont précieux. ${FEEDBACK_URL_FR ? `Remplissez notre ${lnk(FEEDBACK_URL_FR, "bref sondage")}` : "Remplissez notre bref sondage [lien vers le formulaire MS]"} pour nous aider à améliorer nos prochains numéros du bulletin 10-4.`
     } },
-  { id: "contact", en: "Get in Touch", fr: "Pour nous joindre",
+  { id: "contact", en: "Get in touch", fr: "Nous contacter",
     fixed: {
-      en: () => `Have a question about the 10-4 Bulletin? Want to know how to submit an item, or why we do things a certain way? Contact the 10-4 team at ${emailText()}.`,
-      fr: () => `Vous avez une question sur le Bulletin 10-4? Vous voulez savoir comment soumettre un article, ou pourquoi nous procédons d’une certaine façon? Communiquez avec l’équipe du 10-4 à ${emailText()}.`
+      en: () => `Want to know how to submit an item? Have a question about the 10-4 Bulletin? Contact the 10-4 Bulletin team at ${emailLnk()}.`,
+      fr: () => `Vous souhaitez savoir comment transmettre du contenu? Vous avez une question concernant le bulletin 10-4? Communiquez avec l’équipe du bulletin 10-4 à ${emailLnk()}.`
     } }
 ];
 
-/* Pre-written section settings. Set CONTACT_EMAIL to the 10-4 team address. */
-const CONTACT_EMAIL = "";
+/* Pre-written section settings. Paste the MS Form addresses between the quotes. */
+const CONTACT_EMAIL = "10-4.bulletin.10-4@rcmp-grc.gc.ca";
+const FEEDBACK_URL_EN = "";
+const FEEDBACK_URL_FR = "";
 const INFOWEB_EN = "https://infoweb.rcmp-grc.gc.ca/wir-rs/division-eng.htm";
 const INFOWEB_FR = "https://infoweb.rcmp-grc.gc.ca/wir-rs/division-fra.htm";
 const lnk = (href, text) => `<a href="${href}" style="color:#0b4fb3;text-decoration:underline;">${text}</a>`;
-const emailText = () => CONTACT_EMAIL ? lnk("mailto:" + CONTACT_EMAIL, CONTACT_EMAIL) : "[team email address]";
-const mailLnk = (text, subject) => CONTACT_EMAIL
-  ? lnk("mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(subject), text)
-  : text;
+const emailLnk = () => lnk("mailto:" + CONTACT_EMAIL, CONTACT_EMAIL);
 
 /* An item lives in a "slot": section > heading (sub) > optional second-level heading (sector). */
 const blank = () => ({ section: SECTIONS[0].id, sub: "", sector: "",
@@ -1413,6 +1416,12 @@ function renderEditor() {
       const h3 = document.createElement("h3");
       h3.textContent = g.en;
       gb.appendChild(h3);
+      if (g.note) {
+        const n = document.createElement("div");
+        n.innerHTML = `<p class="hint">Pre-written message. It prints in every edition.</p>` +
+          `<p><b>EN</b> ${esc(g.note.en)}</p><p lang="fr-CA"><b>FR</b> ${esc(g.note.fr)}</p>`;
+        gb.appendChild(n);
+      }
       if (g.groups) {
         g.groups.forEach(x => {
           const sb = document.createElement("div");
@@ -1425,6 +1434,7 @@ function renderEditor() {
         });
       } else {
         gb.appendChild(buildSlot({ section: sec.id, sub: g.id, sector: "" }));
+        if (g.note) gb.querySelector(".empty")?.replaceChildren("No items yet. The heading and message above will still print.");
       }
       wrap.appendChild(gb);
     });
@@ -1730,7 +1740,8 @@ function rowsHtml(lang, locale, emptyText) {
         return (x ? `<h4 style="${H4}">${nameHtml(x, fr)}</h4>` : "") +
           list.map((it, i) => itemHtml(it, lang, locale, i === list.length - 1, x ? 5 : 4)).join("");
       }).join("");
-      if (parts) body += `<h3 style="${H3}">${nameHtml(g, fr)}</h3>` + parts;
+      const note = g.note ? `<p style="margin:0 0 20px 0;${BASE}">${esc(g.note[fr ? "fr" : "en"])}</p>` : "";
+      if (note || parts) body += `<h3 style="${H3}">${nameHtml(g, fr)}</h3>` + note + parts;
     });
     if (!body) return "";
     return `<div${fr ? ` lang="${LANG_FR}"` : ""} style="margin:0 0 24px 0;">` +
@@ -1777,7 +1788,8 @@ function checkIssues() {
         out.push(`French name missing for the heading \u201c${x.en}\u201d. The English name will print in the French section.`);
     });
   }));
-  if (!CONTACT_EMAIL) out.push("The 10-4 team email address is not set (CONTACT_EMAIL). Get in Touch and Tell us how we did need it.");
+  if (!FEEDBACK_URL_EN) out.push("The English feedback survey link is not set (FEEDBACK_URL_EN).");
+  if (!FEEDBACK_URL_FR) out.push("The French feedback survey link is not set (FEEDBACK_URL_FR).");
   const alt = BANNER_ALT;
   if (banner && /^(image|photo|picture|graphic|illustration)\s+(of|de)\b/i.test(alt))
     out.push("Banner alt text should not start with \u201cimage of\u201d or \u201cphoto of\u201d.");
