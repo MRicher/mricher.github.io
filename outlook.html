@@ -1057,7 +1057,6 @@
 </script>
 <script>
 const KEY = "newsItemsV3";
-const today = () => new Date().toISOString().slice(0,10);
 
 const SECTIONS = [
   { id: "spotlight", en: "Commissioner’s spotlight", fr: "Le mot du commissaire",
@@ -1122,7 +1121,7 @@ const emailLnk = () => lnk("mailto:" + CONTACT_EMAIL, CONTACT_EMAIL);
 /* An item lives in a "slot": section > heading (sub) > optional second-level heading (sector). */
 const blank = () => ({ section: SECTIONS[0].id, sub: "", sector: "",
   headlineEn: "", headlineFr: "", urlEn: "", urlFr: "",
-  summaryEn: "", summaryFr: "", date: today() });
+  summaryEn: "", summaryFr: "" });
 const sameSlot = (it, slot) =>
   it.section === slot.section && (it.sub || "") === slot.sub && (it.sector || "") === slot.sector;
 const slotOfItem = it => ({ section: it.section, sub: it.sub || "", sector: it.sector || "" });
@@ -1154,7 +1153,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
   ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const safeUrl = u => /^https?:\/\//i.test(u) ? u : "https://" + u;
 
-function persist() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem(IT_KEY, String(itNone)); } catch (e) {} }
 
 function announce(msg) {
   const l = document.getElementById("live");
@@ -1249,7 +1248,6 @@ function buildItem(it, i) {
      <div class="body">
        <div class="grid">${fields}</div>
        <div class="meta">
-         <label>Date<input data-f="date" type="date" value="${esc(it.date)}"></label>
          <button data-up type="button">Move up</button>
          <button data-down type="button">Move down</button>
          <label>Move to heading<select data-moveto>${moveOptions}</select></label>
@@ -1437,6 +1435,22 @@ function renderEditor() {
         gb.appendChild(buildSlot({ section: sec.id, sub: g.id, sector: "" }));
         if (g.note) gb.querySelector(".empty")?.replaceChildren("No items yet. The heading and message above will still print.");
       }
+      if (g.id === "it") {
+        const t = document.createElement("div");
+        t.innerHTML = `<p><label><input type="checkbox" id="itNone"> No maintenance planned (print this message)</label></p>` +
+          `<p><b>EN</b> ${esc(itMessage(false))}</p><p lang="fr-CA"><b>FR</b> ${esc(itMessage(true))}</p>`;
+        const box = t.querySelector("input");
+        box.checked = itNone;
+        box.addEventListener("change", () => {
+          itNone = box.checked;
+          refresh();
+          $("itNone").focus();
+        });
+        if (itNone && items.some(it => it.sub === "it"))
+          t.insertAdjacentHTML("beforeend", `<p><b>Check:</b> this message is on, but there are also IT maintenance items. Both will print.</p>`);
+        h3.after(t);
+        if (itNone) gb.querySelector(".empty")?.replaceChildren("No items. The heading and message above will still print.");
+      }
       wrap.appendChild(gb);
     });
     host.appendChild(wrap);
@@ -1444,16 +1458,28 @@ function renderEditor() {
 }
 
 
-function fmtDate(d, locale) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
-  if (!m) return esc(d || "");
-  const fr = /^fr/i.test(locale || "");
-  const [y, mo, day] = [+m[1], +m[2], +m[3]];
-  const month = new Date(y, mo - 1, day).toLocaleDateString(fr ? "fr-CA" : "en-CA", { month: "long" });
-  const NB = "\u00A0";
-  if (fr) return (day === 1 ? "1er" : String(day)) + NB + month + NB + y;
-  return month.charAt(0).toUpperCase() + month.slice(1) + NB + day + ", " + y;
+/* Monday of the current week, on this computer's local time. */
+function weekMonday() {
+  const d = new Date();
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
 }
+
+/* "December 28" or "28 décembre" */
+function monthDay(d, fr) {
+  const NB = "\u00A0";
+  const month = d.toLocaleDateString(fr ? "fr-CA" : "en-CA", { month: "long" });
+  const day = d.getDate();
+  return fr ? (day === 1 ? "1er" : day) + NB + month : month + NB + day;
+}
+
+/* IT maintenance "no maintenance planned" switch. */
+const IT_KEY = "itNoMaintenance";
+let itNone = false;
+try { itNone = localStorage.getItem(IT_KEY) === "true"; } catch (e) {}
+const itMessage = fr => fr
+  ? `En date du ${monthDay(weekMonday(), true)}, aucune maintenance du système informatique n’est prévue.`
+  : `As of ${monthDay(weekMonday(), false)}, no computer system maintenance is planned.`;
 
 const FONT = "font-family:Calibri,Arial,sans-serif;";
 const BASE = `${FONT}font-size:16px;line-height:1.5;color:#1a1a1a;`;
@@ -1711,7 +1737,6 @@ function itemHtml(it, lang, locale, last, level) {
   const sum = cleaned ? `<div style="margin:8px 0 0 0;${BASE}">${cleaned}</div>` : "";
   return `<div style="margin:0 0 20px 0;padding:0 0 ${last ? 0 : 20}px 0;${last ? "" : ITEM_DIVIDER}">` +
     (direct ? "" : `<h${level} style="margin:0 0 4px 0;${FONT}font-size:18px;line-height:1.4;font-weight:bold;color:${HEAD_NAVY};">${h}</h${level}>`) +
-    `<p style="margin:0;${BASE}">${fmtDate(it.date, locale)}</p>` +
     sum + `</div>`;
 }
 
@@ -1741,7 +1766,8 @@ function rowsHtml(lang, locale, emptyText) {
         return (x ? `<h4 style="${H4}">${nameHtml(x, fr)}</h4>` : "") +
           list.map((it, i) => itemHtml(it, lang, locale, i === list.length - 1, x ? 5 : 4)).join("");
       }).join("");
-      const note = g.note ? `<p style="margin:0 0 20px 0;${BASE}">${esc(g.note[fr ? "fr" : "en"])}</p>` : "";
+      const noteText = g.note ? g.note[fr ? "fr" : "en"] : (g.id === "it" && itNone ? itMessage(fr) : "");
+      const note = noteText ? `<p style="margin:0 0 20px 0;${BASE}">${esc(noteText)}</p>` : "";
       if (note || parts) body += `<h3 style="${H3}">${nameHtml(g, fr)}</h3>` + note + parts;
     });
     if (!body) return "";
@@ -1758,13 +1784,17 @@ function contentHtml(forExport) {
   const img = banner
     ? `<div style="margin:0 0 16px 0;"><img src="${forExport ? "cid:banner" : banner.dataUrl}" alt="${esc(alt)}" width="600" height="${BANNER_SHOW_H}" style="display:block;width:100%;max-width:600px;height:auto;border:0;-ms-interpolation-mode:bicubic;"></div>`
     : "";
-  const title = `<h1 style="margin:0 0 16px 0;${FONT}font-size:28px;line-height:1.3;font-weight:bold;color:${HEAD_NAVY};">${esc(SUBJECT)}</h1>`;
+  const hgroup = (heading, week, langAttr) => `<hgroup${langAttr} style="margin:0 0 16px 0;">` +
+    `<h1 style="margin:0;${FONT}font-size:28px;line-height:1.3;font-weight:bold;color:${HEAD_NAVY};">${heading}</h1>` +
+    `<p style="margin:0;${BASE}">${week}</p></hgroup>`;
+  const monday = weekMonday();
+  const title = hgroup(esc(SUBJECT), `Week of ${monthDay(monday, false)}`, "");
   const imgStyle = "display:block;width:100%;max-width:600px;height:auto;border:0;-ms-interpolation-mode:bicubic;";
   const sepImg = SEPARATOR_IMAGE
     ? `<div style="margin:24px 0 16px 0;"><img src="${forExport ? "cid:separator" : SEPARATOR_IMAGE}" alt="" width="600" height="${SEPARATOR_SHOW_H}" style="${imgStyle}"></div>`
     : "";
   const frTitle = `<a name="f" id="f"></a>` + sepImg +
-    `<h1 lang="${LANG_FR}" style="margin:0 0 16px 0;${FONT}font-size:28px;line-height:1.3;font-weight:bold;color:${HEAD_NAVY};">Bulletin 10-4</h1>`;
+    hgroup("Bulletin 10-4", `Semaine du ${monthDay(monday, true)}`, ` lang="${LANG_FR}"`);
   const footer = FOOTER_IMAGE
     ? `<div style="margin:16px 0 0 0;"><img src="${forExport ? "cid:footer" : FOOTER_IMAGE}" alt="${esc(FOOTER_ALT)}" width="600" height="${FOOTER_SHOW_H}" style="display:block;width:100%;max-width:600px;height:auto;border:0;-ms-interpolation-mode:bicubic;"></div>`
     : "";
@@ -1901,7 +1931,7 @@ function allSlots() {
 }
 
 $("draftSaveBtn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify({ app: "10-4 Studio", version: 1, items }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ app: "10-4 Studio", version: 1, items, itNone }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = fileBaseName(new Date()) + ".json";
@@ -1936,6 +1966,7 @@ $("draftFile").addEventListener("change", async e => {
   catch (err) { alert("This file could not be opened. Choose a .json draft saved from 10-4 Studio."); return; }
   if (items.length && !confirm("Opening this draft will replace the items on screen. Continue?")) return;
   items = loaded; openItems.clear();
+  itNone = JSON.parse((await file.text()).replace(/^\uFEFF/, "")).itNone === true;
   refresh();
   announce(`Draft opened. ${items.length} ${items.length === 1 ? "item" : "items"}.`);
 });
